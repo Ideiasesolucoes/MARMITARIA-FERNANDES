@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0c">
 <title>MarmitaXpress - Delivery Premium</title>
+
+<!-- Firebase SDK v10 (módulos ES) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getFirestore,
+    doc, getDoc, setDoc, updateDoc, deleteDoc,
+    collection, getDocs, addDoc, query, where, orderBy,
+    onSnapshot, serverTimestamp, writeBatch
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  window.firebaseModules = {
+    initializeApp, getFirestore,
+    doc, getDoc, setDoc, updateDoc, deleteDoc,
+    collection, getDocs, addDoc, query, where, orderBy,
+    onSnapshot, serverTimestamp, writeBatch
+  };
+</script>
+
 <style>
 :root{
   --primary:#ff6b35;
@@ -185,7 +203,6 @@ img{max-width:100%;display:block;object-fit:cover}
 .icon-btn svg{width:20px;height:20px;stroke-width:2}
 .badge-dot{position:absolute;top:4px;right:4px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--card)}
 
-/* NAV INFERIOR — ícones SVG modernos */
 .client-nav{
   background:var(--card);
   position:fixed;bottom:0;left:0;right:0;
@@ -435,7 +452,7 @@ img{max-width:100%;display:block;object-fit:cover}
 .summary-row.total{font-size:19px;font-weight:800;color:var(--secondary);border-top:2px dashed var(--border);margin-top:10px;padding-top:14px}
 .summary-row.total span:last-child{color:var(--primary)}
 
-/* BOTÃO FINALIZAR PEDIDO — destaque */
+/* BOTÃO FINALIZAR PEDIDO */
 .btn-checkout{
   width:100%;
   padding:18px 24px;
@@ -516,7 +533,6 @@ img{max-width:100%;display:block;object-fit:cover}
 .pay-opt .pi{font-size:22px;display:block}
 .pay-opt svg{width:24px;height:24px;stroke-width:2}
 
-/* BOTÃO CONFIRMAR PEDIDO */
 .btn-confirm{
   width:100%;
   padding:20px 24px;
@@ -566,7 +582,6 @@ img{max-width:100%;display:block;object-fit:cover}
   letter-spacing:0.5px;
   line-height:1;
   margin-bottom:4px;
-  font-family:'Segoe UI',system-ui,sans-serif;
 }
 .order-date{font-size:11px;color:var(--text-light);font-weight:600}
 .order-total-badge{text-align:right;flex-shrink:0}
@@ -584,28 +599,22 @@ img{max-width:100%;display:block;object-fit:cover}
 .order-info-item small{display:block;font-size:9px;color:var(--text-light);text-transform:uppercase;letter-spacing:0.4px;font-weight:700;margin-bottom:3px}
 .order-info-item strong{font-size:12px;color:var(--secondary);font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* TIMELINE — linha do tempo */
 .order-track{display:flex;flex-direction:column;gap:0;margin:16px 0;padding:14px 16px;background:#fafafa;border-radius:12px;border:1px solid var(--border)}
 .track-step{display:flex;gap:14px;position:relative;padding-bottom:20px}
 .track-step:last-child{padding-bottom:0}
 .track-step::before{
-  content:'';
-  position:absolute;
+  content:'';position:absolute;
   left:15px;top:32px;bottom:0;
-  width:2px;
-  background:var(--border);
-  z-index:0;
+  width:2px;background:var(--border);z-index:0;
 }
 .track-step:last-child::before{display:none}
 .track-step.done::before{background:var(--success)}
 .track-dot{
   width:32px;height:32px;border-radius:50%;
-  background:#fff;
-  border:2px solid var(--border);
+  background:#fff;border:2px solid var(--border);
   display:flex;align-items:center;justify-content:center;
   font-size:14px;flex-shrink:0;z-index:1;
-  color:var(--text-light);
-  transition:all .3s ease;
+  color:var(--text-light);transition:all .3s ease;
 }
 .track-step.done .track-dot{background:var(--success);border-color:var(--success);color:#fff;box-shadow:0 2px 8px rgba(16,185,129,.35)}
 .track-step.current .track-dot{
@@ -677,8 +686,7 @@ img{max-width:100%;display:block;object-fit:cover}
   overflow:hidden;
   cursor:pointer;
   transition:all .25s cubic-bezier(0.4,0,0.2,1);
-  display:flex;
-  flex-direction:column;
+  display:flex;flex-direction:column;
   min-height:110px;
 }
 .stat-card:hover{
@@ -686,14 +694,7 @@ img{max-width:100%;display:block;object-fit:cover}
   box-shadow:0 12px 32px rgba(0,0,0,.12);
   border-color:var(--primary);
 }
-.stat-card::before{
-  content:'';
-  position:absolute;
-  top:0;left:0;right:0;
-  height:4px;
-  background:var(--primary);
-  border-radius:16px 16px 0 0;
-}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--primary);border-radius:16px 16px 0 0}
 .stat-card.green::before{background:var(--success)}
 .stat-card.blue::before{background:var(--info)}
 .stat-card.yellow::before{background:var(--warning)}
@@ -730,12 +731,10 @@ img{max-width:100%;display:block;object-fit:cover}
   background:rgba(0,0,0,.04);
   display:flex;align-items:center;justify-content:center;
   font-size:12px;color:var(--text-light);
-  opacity:0.5;
-  transition:all .2s;
+  opacity:0.5;transition:all .2s;
 }
 .stat-card:hover .stat-arrow{opacity:1;background:var(--primary);color:#fff;transform:translate(2px,-2px)}
 
-/* Admin: tabelas e cards */
 .table-wrap{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px;overflow-x:auto;border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
 th{background:#fafafa;padding:12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
@@ -866,7 +865,6 @@ tr:hover td{background:#fafafa}
 .aoc-info-item strong{display:block;font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:0.4px;font-weight:700;margin-bottom:3px}
 .aoc-info-item span{color:var(--secondary);font-weight:600}
 
-/* Item da marmita com ingredientes detalhados */
 .aoc-marmita{
   background:#fafafa;border:1px solid var(--border);
   border-radius:12px;padding:14px;margin-bottom:10px;
@@ -1156,8 +1154,7 @@ tr:hover td{background:#fafafa}
 </style>
 </head>
 <body>
-
-<!-- AUTH SCREEN -->
+  <!-- AUTH SCREEN -->
 <div class="auth-screen" id="authScreen">
   <div class="auth-grid-bg"></div>
   <div class="auth-orb orb-1"></div>
@@ -1595,74 +1592,379 @@ tr:hover td{background:#fafafa}
 
 <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="onAvatarFileSelected(event)">
 
-<!-- Área de impressão (isolada do app) -->
 <div id="printArea"></div>
+
 <script>
 /* =========================================================
-   BANCO DE DADOS — v7 (migração automática da v6)
-   Adiciona: imagens de ingredientes, número personalizado
-   de pedido (NR205), mantém compatibilidade total.
+   FIREBASE — Inicialização
+========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyAm1acZkr8iYk1cucbhnpMdwKFa3VEu08c",
+  authDomain: "marmitaria-fernandes-oficial.firebaseapp.com",
+  projectId: "marmitaria-fernandes-oficial",
+  storageBucket: "marmitaria-fernandes-oficial.firebasestorage.app",
+  messagingSenderId: "758719922649",
+  appId: "1:758719922649:web:5e832b7e4b76c1b5d3d9c8"
+};
+
+let fbApp = null, db = null;
+let FB = null;
+
+function initFirebase() {
+  if (fbApp) return true;
+  if (!window.firebaseModules) return false;
+  try {
+    FB = window.firebaseModules;
+    fbApp = FB.initializeApp(firebaseConfig);
+    db = FB.getFirestore(fbApp);
+    return true;
+  } catch (e) {
+    console.error('Erro ao inicializar Firebase:', e);
+    return false;
+  }
+}
+
+/* =========================================================
+   BANCO DE DADOS — FIRESTORE (com cache local em memória)
+   Estrutura:
+   - config/global       → config do app (brand, taxas, etc)
+   - products/{id}       → produtos/ingredientes
+   - users/{id}          → usuários (admin e clientes)
+   - orders/{id}         → pedidos
+   - stock/{id}          → estoque
+   - drivers/{id}        → entregadores
+   - finance/{id}        → lançamentos
+   - addresses/{userId}  → array de endereços do usuário
+   - favorites/{userId}  → array de IDs favoritos
+   - avatars/{userId}    → dataURL do avatar
+   - notifPrefs/{userId} → preferências de notificação
+   - carts/{userId}      → carrinho ativo do usuário
+   - legal/{type}        → documentos legais (privacy, terms)
+   - counters/orders     → contador de números usados (para unicidade)
+========================================================= */
+const LocalCache = {
+  config: null,
+  products: [],
+  users: [],
+  orders: [],
+  stock: [],
+  drivers: [],
+  finance: [],
+  legal: { privacy: null, terms: null },
+  addresses: {},
+  favorites: {},
+  avatars: {},
+  notifPrefs: {},
+  carts: {},
+  usedOrderNumbers: {},
+  _loaded: false
+};
+
+/* Helpers de sanitização para IDs do Firestore (não pode ter / nem . nem ..) */
+function docId(v) {
+  return String(v).replace(/[\/\.]/g, '_');
+}
+
+/* Converte "docs" do Firestore em objeto simples */
+function docToObj(d) {
+  return { id: d.id, ...d.data() };
+}
+
+/* =========================================================
+   DB — Camada de acesso ao Firestore (com cache local)
+   Todas as funções são assíncronas.
+   As funções síncronas de leitura usam LocalCache (populado
+   pelo loadAll + listeners onSnapshot).
 ========================================================= */
 const DB = {
-  key: 'marmitaxpress_db_v7',
-  get() {
-    let d = localStorage.getItem(this.key);
-    if (!d) {
-      const old6 = localStorage.getItem('marmitaxpress_db_v6');
-      const old5 = localStorage.getItem('marmitaxpress_db_v5');
-      const oldRaw = old6 || old5;
-      if (oldRaw) {
-        d = JSON.parse(oldRaw);
-        // Migra dados preservando tudo
-        if (!d.legalDocs) d.legalDocs = this.seedLegalDocs();
-        if (!d.avatars) d.avatars = {};
-        if (!d.favorites) d.favorites = {};
-        if (!d.addresses) d.addresses = {};
-        if (!d.notifPrefs) d.notifPrefs = {};
-        if (!d.carts) d.carts = {};
-        if (!d.usedOrderNumbers) d.usedOrderNumbers = {};
-        // Adiciona campo de imagem nos ingredientes se faltar
-        if (d.products) d.products.forEach(p => {
-          if (p.image === undefined) p.image = '';
-          if (p.desc === undefined) p.desc = '';
-          if (p.price === undefined) p.price = 0;
-        });
-        // Ajusta pedidos antigos que não têm displayId
-        if (d.orders) d.orders.forEach(o => {
-          if (!o.displayId) o.displayId = this.generateOrderIdForOrder(o, d);
-        });
-        localStorage.setItem(this.key, JSON.stringify(d));
-      } else {
-        d = this.seed();
-        localStorage.setItem(this.key, JSON.stringify(d));
+  async loadAll() {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    try {
+      const [
+        configSnap, productsSnap, usersSnap, ordersSnap,
+        stockSnap, driversSnap, financeSnap,
+        privacySnap, termsSnap, countersSnap
+      ] = await Promise.all([
+        FB.getDoc(FB.doc(db, 'config', 'global')).catch(() => null),
+        FB.getDocs(FB.collection(db, 'products')).catch(() => null),
+        FB.getDocs(FB.collection(db, 'users')).catch(() => null),
+        FB.getDocs(FB.collection(db, 'orders')).catch(() => null),
+        FB.getDocs(FB.collection(db, 'stock')).catch(() => null),
+        FB.getDocs(FB.collection(db, 'drivers')).catch(() => null),
+        FB.getDocs(FB.collection(db, 'finance')).catch(() => null),
+        FB.getDoc(FB.doc(db, 'legal', 'privacy')).catch(() => null),
+        FB.getDoc(FB.doc(db, 'legal', 'terms')).catch(() => null),
+        FB.getDoc(FB.doc(db, 'counters', 'orders')).catch(() => null)
+      ]);
+
+      LocalCache.config = configSnap && configSnap.exists() ? configSnap.data() : null;
+      LocalCache.products = productsSnap ? productsSnap.docs.map(docToObj) : [];
+      LocalCache.users = usersSnap ? usersSnap.docs.map(docToObj) : [];
+      LocalCache.orders = ordersSnap ? ordersSnap.docs.map(docToObj) : [];
+      LocalCache.stock = stockSnap ? stockSnap.docs.map(docToObj) : [];
+      LocalCache.drivers = driversSnap ? driversSnap.docs.map(docToObj) : [];
+      LocalCache.finance = financeSnap ? financeSnap.docs.map(docToObj) : [];
+      LocalCache.legal.privacy = privacySnap && privacySnap.exists() ? privacySnap.data() : null;
+      LocalCache.legal.terms = termsSnap && termsSnap.exists() ? termsSnap.data() : null;
+      LocalCache.usedOrderNumbers = countersSnap && countersSnap.exists() ? (countersSnap.data().used || {}) : {};
+
+      // Ordena pedidos do mais recente para o mais antigo
+      LocalCache.orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      LocalCache._loaded = true;
+
+      // Se o Firestore está vazio, faz o seed inicial
+      if (!LocalCache.config && LocalCache.products.length === 0) {
+        await this.seed();
       }
-    } else d = JSON.parse(d);
-    // Garante defaults
-    if (!d.config.brandName) d.config.brandName = 'MarmitaXpress';
-    if (!d.config.brandSlogan) d.config.brandSlogan = 'Sabor caseiro, entrega rápida';
-    if (d.config.brandLogo === undefined) d.config.brandLogo = '';
-    if (!d.addresses) d.addresses = {};
-    if (!d.favorites) d.favorites = {};
-    if (!d.avatars) d.avatars = {};
-    if (!d.notifPrefs) d.notifPrefs = {};
-    if (!d.carts) d.carts = {};
-    if (!d.legalDocs) d.legalDocs = this.seedLegalDocs();
-    if (!d.usedOrderNumbers) d.usedOrderNumbers = {};
-    return d;
-  },
-  set(d) {
-    try { localStorage.setItem(this.key, JSON.stringify(d)); }
-    catch (e) {
-      console.error("Erro no localStorage:", e);
-      toast('Erro: Armazenamento cheio. Tente uma imagem menor.', 'error');
+      return true;
+    } catch (e) {
+      console.error('Erro ao carregar dados:', e);
       throw e;
     }
   },
 
+  async seed() {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    console.log('Firestore vazio. Populando dados iniciais...');
+    const carnes = ['Bife acebolado','Parmegiana de frango','Carne assada','Bisteca suína','Frango no molho','Almôndega','Bife no molho','Carne suína','Carne de panela','Frango assado','Fígado acebolado','Lasanha de frango','Linguiça assada','Linguiça calabresa','Empanado de frango','Strogonoff de frango','Ovo frito'];
+    const acomp = ['Feijão preto','Feijão no caldo','Feijão tropeiro','Tropeiro de andu','Arroz temperado','Arroz branco','Macarrão'];
+    const saladas = ['Alface','Vinagrete','Cenoura ralada','Beterraba ralada','Repolho com manga'];
+    const guarn = ['Batata frita','Batata-doce','Macaxeira','Purê de batata','Farinha branca','Farinha temperada','Picadinho de legumes na maionese'];
+    const refri2L = ['Guaraná','Laranja','Limão','Cola','Uva'];
+    const refri250 = ['Guaraná','Laranja','Limão','Cola','Uva'];
+    const emojis = ['🥩','🍗','🍖','🥓','🍲','🧆','🍛','🍗','🥘','🍗','🫘','🥘','🌭','🌭','🍗','🍛','🍳'];
+
+    const batch = FB.writeBatch(db);
+
+    // Config
+    const config = {
+      storeOpen: true, deliveryFee: 5.00, minOrder: 15.00, freeDeliveryAbove: 50.00,
+      openTime: '11:00', closeTime: '22:00', estimatedTime: '30-45 min',
+      pixKey: 'contato@marmitaxpress.com', pixName: 'MarmitaXpress',
+      brandName: 'MarmitaXpress', brandSlogan: 'Sabor caseiro, entrega rápida', brandLogo: ''
+    };
+    batch.set(FB.doc(db, 'config', 'global'), config);
+
+    // Admin padrão
+    const adminUser = {
+      id: 1, name: 'Administrador', email: 'admin@marmita.com',
+      phone: '(00) 90000-0000', password: 'admin123', role: 'admin',
+      createdAt: Date.now()
+    };
+    batch.set(FB.doc(db, 'users', '1'), adminUser);
+
+    // Produtos
+    let pid = 100;
+    const addProd = (p) => {
+      const id = String(p.id);
+      const data = { ...p };
+      delete data.id;
+      batch.set(FB.doc(db, 'products', id), data);
+      if (p.id > pid) pid = p.id;
+    };
+
+    addProd({id:100, name:'Marmitex P', category:'marmitas', price:12, emoji:'🍱', image:'', desc:'Escolha até 2 carnes + acompanhamentos', active:true, maxMeats:2, customizable:true, size:'P', stock:100});
+    addProd({id:101, name:'Marmitex M', category:'marmitas', price:15, emoji:'🍱', image:'', desc:'Escolha até 2 carnes + acompanhamentos', active:true, maxMeats:2, customizable:true, size:'M', stock:100});
+    addProd({id:102, name:'Marmitex G', category:'marmitas', price:17, emoji:'🍱', image:'', desc:'Escolha até 3 carnes + acompanhamentos', active:true, maxMeats:3, customizable:true, size:'G', stock:100});
+
+    carnes.forEach((c, i) => addProd({id:200+i, name:c, category:'carnes', price:0, emoji:emojis[i%emojis.length], image:'', desc:'Deliciosa opção do dia', active:true, stock:50}));
+    acomp.forEach((a, i) => addProd({id:300+i, name:a, category:'acompanhamentos', price:0, emoji:'🍚', image:'', desc:'Acompanhamento incluso', active:true, stock:50}));
+    saladas.forEach((s, i) => addProd({id:400+i, name:s, category:'saladas', price:0, emoji:'🥗', image:'', desc:'Salada fresca', active:true, stock:30}));
+    guarn.forEach((g, i) => addProd({id:500+i, name:g, category:'guarnicoes', price:0, emoji:'🍟', image:'', desc:'Guarnição especial', active:true, stock:30}));
+    refri2L.forEach((r, i) => addProd({id:600+i, name:`Refrigerante ${r} 2L`, category:'refrigerantes2l', price:5, emoji:'🥤', image:'', desc:'Garrafa 2 litros gelada', active:true, stock:20}));
+    refri250.forEach((r, i) => addProd({id:700+i, name:`Refrigerante ${r} 250ml`, category:'refrigerantes250', price:2, emoji:'🥤', image:'', desc:'Lata 250ml gelada', active:true, stock:40}));
+
+    // Estoque
+    const stock = [
+      {id:1, name:'Carne bovina', qty:15, min:5, unit:'kg'},
+      {id:2, name:'Frango', qty:12, min:5, unit:'kg'},
+      {id:3, name:'Arroz', qty:20, min:5, unit:'kg'},
+      {id:4, name:'Feijão', qty:18, min:5, unit:'kg'},
+      {id:5, name:'Macarrão', qty:10, min:3, unit:'kg'},
+      {id:6, name:'Verduras', qty:8, min:3, unit:'kg'},
+      {id:7, name:'Legumes', qty:8, min:3, unit:'kg'},
+      {id:8, name:'Refrigerantes 2L', qty:24, min:6, unit:'un'},
+      {id:9, name:'Refrigerantes 250ml', qty:40, min:10, unit:'un'},
+      {id:10, name:'Embalagens', qty:200, min:50, unit:'un'}
+    ];
+    stock.forEach(s => {
+      const data = { ...s }; delete data.id;
+      batch.set(FB.doc(db, 'stock', String(s.id)), data);
+    });
+
+    // Entregadores
+    const drivers = [
+      {id:1, name:'Carlos Silva', phone:'(00) 91111-1111', plate:'ABC-1234', active:true},
+      {id:2, name:'Ana Souza', phone:'(00) 92222-2222', plate:'XYZ-5678', active:true}
+    ];
+    drivers.forEach(d => {
+      const data = { ...d }; delete data.id;
+      batch.set(FB.doc(db, 'drivers', String(d.id)), data);
+    });
+
+    // Documentos legais vazios
+    batch.set(FB.doc(db, 'legal', 'privacy'), { title: 'Política de Privacidade', content: '', published: false, version: 0, updatedAt: null, history: [] });
+    batch.set(FB.doc(db, 'legal', 'terms'), { title: 'Termos de Uso', content: '', published: false, version: 0, updatedAt: null, history: [] });
+
+    // Contador de números de pedido
+    batch.set(FB.doc(db, 'counters', 'orders'), { used: {} });
+
+    await batch.commit();
+    console.log('Seed concluído!');
+  },
+
   /* =========================================================
-     GERADOR DE ID DE PEDIDO PERSONALIZADO
-     Formato: [INICIAIS][3 dígitos]  Ex: NR205, MO318, C427
+     HELPERS DE ESCRITA (Firestore + atualiza cache local)
      ========================================================= */
+
+  async saveConfig(patch) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    LocalCache.config = { ...LocalCache.config, ...patch };
+    await FB.setDoc(FB.doc(db, 'config', 'global'), LocalCache.config, { merge: true });
+  },
+
+  async saveProduct(product) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = String(product.id);
+    const data = { ...product }; delete data.id;
+    await FB.setDoc(FB.doc(db, 'products', id), data);
+    const idx = LocalCache.products.findIndex(p => String(p.id) === id);
+    if (idx >= 0) LocalCache.products[idx] = { id: product.id, ...data };
+    else LocalCache.products.push({ id: product.id, ...data });
+  },
+
+  async deleteProduct(id) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    await FB.deleteDoc(FB.doc(db, 'products', String(id)));
+    LocalCache.products = LocalCache.products.filter(p => String(p.id) !== String(id));
+  },
+
+  async saveUser(user) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = String(user.id);
+    const data = { ...user }; delete data.id;
+    await FB.setDoc(FB.doc(db, 'users', id), data);
+    const idx = LocalCache.users.findIndex(u => String(u.id) === id);
+    if (idx >= 0) LocalCache.users[idx] = { id: user.id, ...data };
+    else LocalCache.users.push({ id: user.id, ...data });
+  },
+
+  async saveOrder(order) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = String(order.id);
+    const data = { ...order }; delete data.id;
+    await FB.setDoc(FB.doc(db, 'orders', id), data);
+    const idx = LocalCache.orders.findIndex(o => String(o.id) === id);
+    if (idx >= 0) LocalCache.orders[idx] = { id: order.id, ...data };
+    else LocalCache.orders.unshift({ id: order.id, ...data });
+  },
+
+  async saveStock(item) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = String(item.id);
+    const data = { ...item }; delete data.id;
+    await FB.setDoc(FB.doc(db, 'stock', id), data);
+    const idx = LocalCache.stock.findIndex(s => String(s.id) === id);
+    if (idx >= 0) LocalCache.stock[idx] = { id: item.id, ...data };
+    else LocalCache.stock.push({ id: item.id, ...data });
+  },
+
+  async deleteStock(id) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    await FB.deleteDoc(FB.doc(db, 'stock', String(id)));
+    LocalCache.stock = LocalCache.stock.filter(s => String(s.id) !== String(id));
+  },
+
+  async saveDriver(driver) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = String(driver.id);
+    const data = { ...driver }; delete data.id;
+    await FB.setDoc(FB.doc(db, 'drivers', id), data);
+    const idx = LocalCache.drivers.findIndex(d => String(d.id) === id);
+    if (idx >= 0) LocalCache.drivers[idx] = { id: driver.id, ...data };
+    else LocalCache.drivers.push({ id: driver.id, ...data });
+  },
+
+  async deleteDriver(id) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    await FB.deleteDoc(FB.doc(db, 'drivers', String(id)));
+    LocalCache.drivers = LocalCache.drivers.filter(d => String(d.id) !== String(id));
+  },
+
+  async saveFinance(item) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = String(item.id);
+    const data = { ...item }; delete data.id;
+    await FB.setDoc(FB.doc(db, 'finance', id), data);
+    const idx = LocalCache.finance.findIndex(f => String(f.id) === id);
+    if (idx >= 0) LocalCache.finance[idx] = { id: item.id, ...data };
+    else LocalCache.finance.push({ id: item.id, ...data });
+  },
+
+  async saveLegal(type, docData) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    await FB.setDoc(FB.doc(db, 'legal', type), docData);
+    LocalCache.legal[type] = docData;
+  },
+
+  async saveAddresses(userId, addresses) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = docId(userId);
+    await FB.setDoc(FB.doc(db, 'addresses', id), { items: addresses });
+    LocalCache.addresses[userId] = addresses;
+  },
+
+  async saveFavorites(userId, favorites) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = docId(userId);
+    await FB.setDoc(FB.doc(db, 'favorites', id), { items: favorites });
+    LocalCache.favorites[userId] = favorites;
+  },
+
+  async saveAvatar(userId, avatarDataUrl) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = docId(userId);
+    await FB.setDoc(FB.doc(db, 'avatars', id), { data: avatarDataUrl || '' });
+    LocalCache.avatars[userId] = avatarDataUrl || '';
+  },
+
+  async saveNotifPrefs(userId, prefs) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = docId(userId);
+    await FB.setDoc(FB.doc(db, 'notifPrefs', id), prefs);
+    LocalCache.notifPrefs[userId] = prefs;
+  },
+
+  async saveCart(userId, cart) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const id = docId(userId);
+    await FB.setDoc(FB.doc(db, 'carts', id), { items: cart });
+    LocalCache.carts[userId] = cart;
+  },
+
+  /* Gera ID de pedido personalizado e único (NR205, MO318, C427) */
+  async generateOrderId(user) {
+    if (!initFirebase()) throw new Error('Firebase não inicializado');
+    const name = (user && user.name) || '';
+    const prefix = this.getInitialsFromName(name);
+    if (!LocalCache.usedOrderNumbers) LocalCache.usedOrderNumbers = {};
+    let attempt = 0, id;
+    do {
+      const num = Math.floor(Math.random() * 900) + 100;
+      id = prefix + num;
+      attempt++;
+    } while (LocalCache.usedOrderNumbers[id] && attempt < 500);
+    if (LocalCache.usedOrderNumbers[id]) {
+      let n = 100;
+      while (LocalCache.usedOrderNumbers[prefix + n] && n < 1000) n++;
+      id = prefix + n;
+    }
+    LocalCache.usedOrderNumbers[id] = true;
+    await FB.setDoc(FB.doc(db, 'counters', 'orders'), { used: LocalCache.usedOrderNumbers });
+    return id;
+  },
+
   getInitialsFromName(name) {
     if (!name) return 'X';
     const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -1674,123 +1976,149 @@ const DB = {
     }
     return first;
   },
-  generateOrderIdForOrder(order, db) {
-    // Tenta usar o nome do cliente do pedido
-    let name = '';
-    if (order && order.address && order.address.name) name = order.address.name;
-    else if (order && order.userId && db && db.users) {
-      const u = db.users.find(x => x.id === order.userId);
-      if (u) name = u.name || '';
-    }
-    const prefix = this.getInitialsFromName(name);
-    if (!db.usedOrderNumbers) db.usedOrderNumbers = {};
-    let attempt = 0, id;
-    do {
-      const num = Math.floor(Math.random() * 900) + 100; // 100..999
-      id = prefix + num;
-      attempt++;
-    } while (db.usedOrderNumbers[id] && attempt < 500);
-    // Fallback: se muitas colisões, usa 4 dígitos (improvável)
-    if (db.usedOrderNumbers[id]) {
-      let n = 100;
-      while (db.usedOrderNumbers[prefix + n] && n < 1000) n++;
-      id = prefix + n;
-    }
-    db.usedOrderNumbers[id] = true;
-    return id;
-  },
-  generateOrderId(user) {
-    const db = this.get();
-    const name = (user && user.name) || '';
-    const prefix = this.getInitialsFromName(name);
-    if (!db.usedOrderNumbers) db.usedOrderNumbers = {};
-    let attempt = 0, id;
-    do {
-      const num = Math.floor(Math.random() * 900) + 100;
-      id = prefix + num;
-      attempt++;
-    } while (db.usedOrderNumbers[id] && attempt < 500);
-    if (db.usedOrderNumbers[id]) {
-      let n = 100;
-      while (db.usedOrderNumbers[prefix + n] && n < 1000) n++;
-      id = prefix + n;
-    }
-    db.usedOrderNumbers[id] = true;
-    this.set(db);
-    return id;
-  },
 
-  seedLegalDocs() {
-    return {
-      privacy: { title: 'Política de Privacidade', content: '', published: false, version: 0, updatedAt: null, history: [] },
-      terms: { title: 'Termos de Uso', content: '', published: false, version: 0, updatedAt: null, history: [] }
-    };
-  },
-  seed() {
-    const carnes = ['Bife acebolado','Parmegiana de frango','Carne assada','Bisteca suína','Frango no molho','Almôndega','Bife no molho','Carne suína','Carne de panela','Frango assado','Fígado acebolado','Lasanha de frango','Linguiça assada','Linguiça calabresa','Empanado de frango','Strogonoff de frango','Ovo frito'];
-    const acomp = ['Feijão preto','Feijão no caldo','Feijão tropeiro','Tropeiro de andu','Arroz temperado','Arroz branco','Macarrão'];
-    const saladas = ['Alface','Vinagrete','Cenoura ralada','Beterraba ralada','Repolho com manga'];
-    const guarn = ['Batata frita','Batata-doce','Macaxeira','Purê de batata','Farinha branca','Farinha temperada','Picadinho de legumes na maionese'];
-    const refri2L = ['Guaraná','Laranja','Limão','Cola','Uva'];
-    const refri250 = ['Guaraná','Laranja','Limão','Cola','Uva'];
-    const emojis = ['🥩','🍗','🍖','🥓','🍲','🧆','🍛','🍗','🥘','🍗','🫘','🥘','🌭','🌭','🍗','🍛','🍳'];
-
-    const db = {
-      users: [{id:1, name:'Administrador', email:'admin@marmita.com', phone:'(00) 90000-0000', password:'admin123', role:'admin', createdAt:Date.now()}],
-      products: [], orders: [], carts: {}, usedOrderNumbers: {},
-      stock: [
-        {id:1, name:'Carne bovina', qty:15, min:5, unit:'kg'},
-        {id:2, name:'Frango', qty:12, min:5, unit:'kg'},
-        {id:3, name:'Arroz', qty:20, min:5, unit:'kg'},
-        {id:4, name:'Feijão', qty:18, min:5, unit:'kg'},
-        {id:5, name:'Macarrão', qty:10, min:3, unit:'kg'},
-        {id:6, name:'Verduras', qty:8, min:3, unit:'kg'},
-        {id:7, name:'Legumes', qty:8, min:3, unit:'kg'},
-        {id:8, name:'Refrigerantes 2L', qty:24, min:6, unit:'un'},
-        {id:9, name:'Refrigerantes 250ml', qty:40, min:10, unit:'un'},
-        {id:10, name:'Embalagens', qty:200, min:50, unit:'un'}
-      ],
-      drivers: [
-        {id:1, name:'Carlos Silva', phone:'(00) 91111-1111', plate:'ABC-1234', active:true},
-        {id:2, name:'Ana Souza', phone:'(00) 92222-2222', plate:'XYZ-5678', active:true}
-      ],
-      finance: [],
-      addresses: {}, favorites: {}, avatars: {}, notifPrefs: {},
-      legalDocs: this.seedLegalDocs(),
-      config: {
-        storeOpen: true, deliveryFee: 5.00, minOrder: 15.00, freeDeliveryAbove: 50.00,
-        openTime: '11:00', closeTime: '22:00', estimatedTime: '30-45 min',
-        pixKey: 'contato@marmitaxpress.com', pixName: 'MarmitaXpress',
-        brandName: 'MarmitaXpress', brandSlogan: 'Sabor caseiro, entrega rápida', brandLogo: ''
-      },
-      promos: [], prices: { P: 12, M: 15, G: 17 }
-    };
-
-    db.products.push({id:100, name:'Marmitex P', category:'marmitas', price:12, emoji:'🍱', image:'', desc:'Escolha até 2 carnes + acompanhamentos', active:true, maxMeats:2, customizable:true, size:'P', stock:100});
-    db.products.push({id:101, name:'Marmitex M', category:'marmitas', price:15, emoji:'🍱', image:'', desc:'Escolha até 2 carnes + acompanhamentos', active:true, maxMeats:2, customizable:true, size:'M', stock:100});
-    db.products.push({id:102, name:'Marmitex G', category:'marmitas', price:17, emoji:'🍱', image:'', desc:'Escolha até 3 carnes + acompanhamentos', active:true, maxMeats:3, customizable:true, size:'G', stock:100});
-
-    carnes.forEach((c, i) => db.products.push({id:200+i, name:c, category:'carnes', price:0, emoji:emojis[i%emojis.length], image:'', desc:'Deliciosa opção do dia', active:true, stock:50}));
-    acomp.forEach((a, i) => db.products.push({id:300+i, name:a, category:'acompanhamentos', price:0, emoji:'🍚', image:'', desc:'Acompanhamento incluso', active:true, stock:50}));
-    saladas.forEach((s, i) => db.products.push({id:400+i, name:s, category:'saladas', price:0, emoji:'🥗', image:'', desc:'Salada fresca', active:true, stock:30}));
-    guarn.forEach((g, i) => db.products.push({id:500+i, name:g, category:'guarnicoes', price:0, emoji:'🍟', image:'', desc:'Guarnição especial', active:true, stock:30}));
-    refri2L.forEach((r, i) => db.products.push({id:600+i, name:`Refrigerante ${r} 2L`, category:'refrigerantes2l', price:5, emoji:'🥤', image:'', desc:'Garrafa 2 litros gelada', active:true, stock:20}));
-    refri250.forEach((r, i) => db.products.push({id:700+i, name:`Refrigerante ${r} 250ml`, category:'refrigerantes250', price:2, emoji:'🥤', image:'', desc:'Lata 250ml gelada', active:true, stock:40}));
-
-    return db;
-  }
+  /* =========================================================
+     LEITURA SÍNCRONA (usa LocalCache já carregado)
+     ========================================================= */
+  getConfig() { return LocalCache.config || {}; },
+  getProducts() { return LocalCache.products; },
+  getUsers() { return LocalCache.users; },
+  getOrders() { return LocalCache.orders; },
+  getStock() { return LocalCache.stock; },
+  getDrivers() { return LocalCache.drivers; },
+  getFinance() { return LocalCache.finance; },
+  getLegal(type) { return LocalCache.legal[type]; },
+  getAddresses(userId) { return LocalCache.addresses[userId] || []; },
+  getFavorites(userId) { return LocalCache.favorites[userId] || []; },
+  getAvatar(userId) { return LocalCache.avatars[userId] || ''; },
+  getNotifPrefs(userId) { return LocalCache.notifPrefs[userId] || { status: true, promos: false, email: true }; },
+  getCart(userId) { return LocalCache.carts[userId] || []; }
 };
 
+/* Aliases para compatibilidade com o código existente */
 const $ = id => document.getElementById(id);
-const fmt = n => 'R$ ' + Number(n).toFixed(2).replace('.', ',');
+const fmt = n => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',');
 const genId = () => Date.now() + Math.floor(Math.random()*1000);
+/* =========================================================
+   REAL-TIME LISTENERS (onSnapshot)
+   Sempre que o Firestore mudar (em qualquer dispositivo),
+   atualiza o cache local e re-renderiza a tela atual.
+========================================================= */
+let _unsubs = [];
+
+function startRealtimeListeners() {
+  if (!initFirebase()) return;
+
+  // 1) Config
+  _unsubs.push(FB.onSnapshot(FB.doc(db, 'config', 'global'), (snap) => {
+    if (!snap.exists()) return;
+    LocalCache.config = snap.data();
+    applyBranding();
+    if (currentUser?.role === 'client') renderClient();
+  }));
+
+  // 2) Produtos
+  _unsubs.push(FB.onSnapshot(FB.collection(db, 'products'), (snap) => {
+    LocalCache.products = snap.docs.map(docToObj);
+    if (currentUser?.role === 'client') {
+      if (currentView === 'home') renderHome();
+      if (currentView === 'menu') renderMenu();
+      if (currentView === 'cart') renderCart();
+      if (currentView === 'checkout') renderCheckout();
+    }
+    if (currentUser?.role === 'admin') {
+      if (currentAdminView === 'products') renderAdminProducts();
+      if (currentAdminView === 'prices') renderAdminPrices();
+    }
+  }));
+
+  // 3) Pedidos
+  _unsubs.push(FB.onSnapshot(FB.collection(db, 'orders'), (snap) => {
+    LocalCache.orders = snap.docs.map(docToObj)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (currentUser?.role === 'client') {
+      if (currentView === 'orders') renderOrders();
+      if (currentView === 'account') renderAccountOrdersPreview();
+    }
+    if (currentUser?.role === 'admin') {
+      updateNewOrderBadge();
+      if (currentAdminView === 'dashboard') renderAdminDashboard();
+      if (currentAdminView === 'orders') renderAdminOrdersList(adminOrderFilter);
+      if (currentAdminView === 'kitchen') renderKitchen();
+    }
+  }));
+
+  // 4) Usuários
+  _unsubs.push(FB.onSnapshot(FB.collection(db, 'users'), (snap) => {
+    LocalCache.users = snap.docs.map(docToObj);
+    if (currentUser?.role === 'admin' && currentAdminView === 'clients') renderAdminClients();
+  }));
+
+  // 5) Estoque
+  _unsubs.push(FB.onSnapshot(FB.collection(db, 'stock'), (snap) => {
+    LocalCache.stock = snap.docs.map(docToObj);
+    if (currentUser?.role === 'admin' && currentAdminView === 'stock') renderAdminStock();
+  }));
+
+  // 6) Entregadores
+  _unsubs.push(FB.onSnapshot(FB.collection(db, 'drivers'), (snap) => {
+    LocalCache.drivers = snap.docs.map(docToObj);
+    if (currentUser?.role === 'admin' && currentAdminView === 'drivers') renderAdminDrivers();
+  }));
+
+  // 7) Financeiro
+  _unsubs.push(FB.onSnapshot(FB.collection(db, 'finance'), (snap) => {
+    LocalCache.finance = snap.docs.map(docToObj);
+    if (currentUser?.role === 'admin' && currentAdminView === 'finance') renderAdminFinance();
+  }));
+
+  // 8) Documentos legais
+  _unsubs.push(FB.onSnapshot(FB.doc(db, 'legal', 'privacy'), (snap) => {
+    if (snap.exists()) LocalCache.legal.privacy = snap.data();
+  }));
+  _unsubs.push(FB.onSnapshot(FB.doc(db, 'legal', 'terms'), (snap) => {
+    if (snap.exists()) LocalCache.legal.terms = snap.data();
+  }));
+}
+
+function stopRealtimeListeners() {
+  _unsubs.forEach(u => { try { u(); } catch(e){} });
+  _unsubs = [];
+}
+
+function updateNewOrderBadge() {
+  const badge = $('newOrderBadge');
+  if (!badge) return;
+  const newCount = LocalCache.orders.filter(o => o.status === 'received').length;
+  if (newCount > 0) { badge.style.display = 'inline-block'; badge.textContent = newCount; }
+  else badge.style.display = 'none';
+}
+
+/* Carrega dados específicos do usuário logado (endereços, favoritos, avatar, carrinho) */
+async function loadUserData(userId) {
+  if (!initFirebase()) return;
+  try {
+    const id = docId(userId);
+    const [addrSnap, favSnap, avSnap, notifSnap, cartSnap] = await Promise.all([
+      FB.getDoc(FB.doc(db, 'addresses', id)).catch(() => null),
+      FB.getDoc(FB.doc(db, 'favorites', id)).catch(() => null),
+      FB.getDoc(FB.doc(db, 'avatars', id)).catch(() => null),
+      FB.getDoc(FB.doc(db, 'notifPrefs', id)).catch(() => null),
+      FB.getDoc(FB.doc(db, 'carts', id)).catch(() => null)
+    ]);
+    if (addrSnap && addrSnap.exists()) LocalCache.addresses[userId] = addrSnap.data().items || [];
+    if (favSnap && favSnap.exists()) LocalCache.favorites[userId] = favSnap.data().items || [];
+    if (avSnap && avSnap.exists()) LocalCache.avatars[userId] = avSnap.data().data || '';
+    if (notifSnap && notifSnap.exists()) LocalCache.notifPrefs[userId] = notifSnap.data();
+    if (cartSnap && cartSnap.exists()) LocalCache.carts[userId] = cartSnap.data().items || [];
+  } catch (e) { console.warn('Erro ao carregar dados do usuário:', e); }
+}
 
 /* =========================================================
    BRANDING
 ========================================================= */
 function applyBranding() {
-  const db = DB.get();
-  const cfg = db.config;
+  const cfg = DB.getConfig();
   const name = cfg.brandName || 'MarmitaXpress';
   const slogan = cfg.brandSlogan || 'Sabor caseiro, entrega rápida';
   const logo = cfg.brandLogo || '';
@@ -1898,7 +2226,8 @@ function showAuthSuccess(msg) {
   const form = $('loginForm');
   form.parentNode.insertBefore(div, form);
 }
-function doLogin() {
+
+async function doLogin() {
   clearAllErrors();
   const email = $('loginEmail').value.trim().toLowerCase();
   const pass = $('loginPass').value;
@@ -1910,9 +2239,8 @@ function doLogin() {
   else setSuccess('fieldLoginPass');
   if (!ok) return;
   setLoading('btnLogin', true, 'Entrando');
-  setTimeout(() => {
-    const db = DB.get();
-    const user = db.users.find(u => u.email.toLowerCase() === email && u.password === pass);
+  try {
+    const user = LocalCache.users.find(u => u.email.toLowerCase() === email && u.password === pass);
     if (!user) {
       setLoading('btnLogin', false);
       setError('fieldLoginEmail','errLoginEmail','E-mail ou senha incorretos');
@@ -1924,10 +2252,16 @@ function doLogin() {
     localStorage.setItem('marmitaxpress_session', String(user.id));
     setLoading('btnLogin', false);
     toast(`Bem-vindo, ${user.name.split(' ')[0]}!`, 'success');
+    await loadUserData(user.id);
     loadApp();
-  }, 400);
+  } catch (e) {
+    console.error(e);
+    setLoading('btnLogin', false);
+    toast('Erro ao fazer login. Tente novamente.', 'error');
+  }
 }
-function doRegister() {
+
+async function doRegister() {
   clearAllErrors();
   const name = $('regName').value.trim();
   const phone = $('regPhone').value.trim();
@@ -1953,17 +2287,15 @@ function doRegister() {
   else setSuccess('fieldRegPass2');
   if (!ok) return;
   setLoading('btnRegister', true, 'Criando conta');
-  setTimeout(() => {
-    const db = DB.get();
-    if (db.users.find(u => u.email.toLowerCase() === email)) {
+  try {
+    if (LocalCache.users.find(u => u.email.toLowerCase() === email)) {
       setLoading('btnRegister', false);
       setError('fieldRegEmail','errRegEmail','Este e-mail já está cadastrado');
       toast('E-mail já cadastrado. Faça login.','error');
       return;
     }
     const user = { id: genId(), name, phone, email, password: pass, role: 'client', createdAt: Date.now() };
-    db.users.push(user);
-    DB.set(db);
+    await DB.saveUser(user);
     setLoading('btnRegister', false);
     $('regName').value = ''; $('regPhone').value = ''; $('regEmail').value = '';
     $('regPass').value = ''; $('regPass2').value = '';
@@ -1974,19 +2306,25 @@ function doRegister() {
     showAuthSuccess('Conta criada com sucesso! Faça login abaixo.');
     toast('Conta criada! Faça login para continuar.', 'success');
     $('loginPass').focus();
-  }, 500);
+  } catch (e) {
+    console.error(e);
+    setLoading('btnRegister', false);
+    toast('Erro ao criar conta. Tente novamente.', 'error');
+  }
 }
+
 function recoverPass() {
   const email = prompt('Digite seu e-mail cadastrado:');
   if (!email) return;
-  const db = DB.get();
-  const u = db.users.find(x => x.email.toLowerCase() === email.toLowerCase());
+  const u = LocalCache.users.find(x => x.email.toLowerCase() === email.toLowerCase());
   if (!u) return toast('E-mail não encontrado','error');
   toast(`Sua senha é: ${u.password} (em produção seria enviada por e-mail)`,'info');
 }
+
 function logout() {
   currentUser = null;
   localStorage.removeItem('marmitaxpress_session');
+  stopRealtimeListeners();
   $('clientApp').classList.remove('active');
   $('adminApp').classList.remove('active');
   $('authScreen').style.display = 'flex';
@@ -1994,9 +2332,11 @@ function logout() {
   switchAuth('login'); clearAllErrors();
   closeSidebar();
 }
+
 function loadApp() {
   $('authScreen').style.display = 'none';
   applyBranding();
+  startRealtimeListeners();
   if (currentUser.role === 'admin') {
     $('adminApp').classList.add('active');
     adminView('dashboard');
@@ -2008,7 +2348,12 @@ function loadApp() {
     showView('home');
   }
 }
-window.addEventListener('DOMContentLoaded', () => {
+
+/* =========================================================
+   BOOTSTRAP — Carrega tudo do Firestore na inicialização
+========================================================= */
+window.addEventListener('DOMContentLoaded', async () => {
+  // Partículas da tela de login
   const particles = $('authParticles');
   if (particles) {
     for (let i = 0; i < 24; i++) {
@@ -2020,14 +2365,43 @@ window.addEventListener('DOMContentLoaded', () => {
       particles.appendChild(p);
     }
   }
-  applyBranding();
-  switchAuth('login');
+
+  // Aguarda o SDK do Firebase estar disponível (pode carregar depois do DOM)
+  let attempts = 0;
+  while (!window.firebaseModules && attempts < 50) {
+    await new Promise(r => setTimeout(r, 100));
+    attempts++;
+  }
+
+  if (!window.firebaseModules) {
+    console.error('Firebase SDK não carregou.');
+    toast('Erro ao conectar com o servidor. Recarregue a página.', 'error');
+    return;
+  }
+
+  initFirebase();
+
+  try {
+    toast('Conectando...', 'info');
+    await DB.loadAll();
+    applyBranding();
+    switchAuth('login');
+  } catch (e) {
+    console.error('Erro no bootstrap:', e);
+    toast('Erro ao conectar. Verifique sua internet.', 'error');
+  }
+
+  // Sessão salva (lembra login)
   const sid = localStorage.getItem('marmitaxpress_session');
   if (sid) {
-    const db = DB.get();
-    const u = db.users.find(x => String(x.id) === String(sid));
-    if (u) { currentUser = u; loadApp(); }
-    else localStorage.removeItem('marmitaxpress_session');
+    const u = LocalCache.users.find(x => String(x.id) === String(sid));
+    if (u) {
+      currentUser = u;
+      await loadUserData(u.id);
+      loadApp();
+    } else {
+      localStorage.removeItem('marmitaxpress_session');
+    }
   }
 });
 
@@ -2036,6 +2410,7 @@ window.addEventListener('DOMContentLoaded', () => {
 ========================================================= */
 function toast(msg, type='info') {
   const c = $('toastContainer');
+  if (!c) return;
   const t = document.createElement('div');
   t.className = 'toast ' + type;
   const icons = {success:'✓', error:'✕', info:'ℹ'};
@@ -2051,7 +2426,7 @@ function openModal(html, extraClass) {
 function closeModal() { $('modalOverlay').classList.remove('active'); }
 
 /* =========================================================
-   SIDEBAR ADMIN — ABERTURA/FECHAMENTO POR GESTO (swipe)
+   SIDEBAR ADMIN — GESTOS
 ========================================================= */
 let _sidebarGesturesInit = false;
 
@@ -2083,14 +2458,14 @@ function initSidebarGestures() {
   _sidebarGesturesInit = true;
 
   let touchStartX = 0, touchStartY = 0, touching = false;
-  const EDGE_ZONE = 40;       // px da borda esquerda para abrir
-  const MIN_SWIPE = 60;       // px mínimos de deslocamento
-  const MAX_TIME = 600;       // ms máximos para gesto rápido
+  const EDGE_ZONE = 40;
+  const MIN_SWIPE = 60;
+  const MAX_TIME = 600;
   let touchStartTime = 0;
 
   document.addEventListener('touchstart', (e) => {
     if (currentUser?.role !== 'admin') return;
-    if (window.innerWidth >= 900) return; // em desktop não usa gesto
+    if (window.innerWidth >= 900) return;
     if (!e.touches || e.touches.length !== 1) return;
     const t = e.touches[0];
     touchStartX = t.clientX;
@@ -2109,21 +2484,18 @@ function initSidebarGestures() {
     const dt = Date.now() - touchStartTime;
     if (dt > MAX_TIME) return;
     if (Math.abs(dx) < MIN_SWIPE) return;
-    if (Math.abs(dy) > Math.abs(dx) * 0.7) return; // gesto mais vertical que horizontal → ignora
+    if (Math.abs(dy) > Math.abs(dx) * 0.7) return;
 
     const sidebar = $('adminSidebar');
     const isOpen = sidebar && sidebar.classList.contains('open');
 
     if (dx > 0 && !isOpen && touchStartX <= EDGE_ZONE) {
-      // arrastou da esquerda para a direita a partir da borda → abre
       openSidebar();
     } else if (dx < 0 && isOpen) {
-      // arrastou da direita para a esquerda com menu aberto → fecha
       closeSidebar();
     }
   }, { passive: true });
 
-  // Fecha ao clicar em qualquer botão do menu (mobile)
   document.addEventListener('click', (e) => {
     if (currentUser?.role !== 'admin') return;
     if (window.innerWidth >= 900) return;
@@ -2131,8 +2503,9 @@ function initSidebarGestures() {
     if (btn) setTimeout(closeSidebar, 150);
   }, { passive: true });
 }
+
 /* =========================================================
-   ÁREA DO CLIENTE
+   CLIENTE — Início (home + menu + customizador)
 ========================================================= */
 let currentView = 'home';
 let menuFilter = 'all';
@@ -2151,47 +2524,42 @@ function showView(v) {
   if (v==='account') renderAccount();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function getCart() {
-  const db = DB.get();
-  return db.carts?.[currentUser.id] || [];
-}
-function saveCart(cart) {
-  const db = DB.get();
-  if (!db.carts) db.carts = {};
-  db.carts[currentUser.id] = cart;
-  DB.set(db);
-  updateCartBadge();
-}
-function updateCartBadge() {
-  const cart = getCart();
-  const count = cart.reduce((s,i)=>s+i.qty,0);
-  const b = $('cartBadge');
-  if (!b) return;
-  if (count>0) { b.style.display='flex'; b.textContent=count; }
-  else b.style.display='none';
-}
+
 function renderClient() {
   applyBranding();
   renderHome();
   renderMenu();
   updateCartBadge();
 }
-function storeOpen() { return DB.get().config.storeOpen; }
+
+function updateCartBadge() {
+  if (!currentUser) return;
+  const cart = DB.getCart(currentUser.id);
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  const b = $('cartBadge');
+  if (!b) return;
+  if (count>0) { b.style.display='flex'; b.textContent=count; }
+  else b.style.display='none';
+}
+
+function storeOpen() { return DB.getConfig().storeOpen; }
 function renderProductVisual(p) {
   if (p.image) return `<img src="${p.image}" alt="${p.name}">`;
   return `<span>${p.emoji||'🍽️'}</span>`;
 }
+
 function renderHome() {
-  const db = DB.get();
   const open = storeOpen();
   $('storeStatus').innerHTML = open
     ? '<div class="status-open"><span class="status-pulse"></span>Aberto agora</div>'
     : '<div class="status-closed">🔴 Fechado no momento</div>';
-  const marm = db.products.filter(p => p.category==='marmitas' && p.active);
+  const products = DB.getProducts();
+  const marm = products.filter(p => p.category==='marmitas' && p.active);
   $('homeMarmitas').innerHTML = marm.map(p => productCardHTML(p)).join('');
-  const extras = db.products.filter(p => ['refrigerantes2l','refrigerantes250'].includes(p.category) && p.active).slice(0,4);
+  const extras = products.filter(p => ['refrigerantes2l','refrigerantes250'].includes(p.category) && p.active).slice(0,4);
   $('homeTop').innerHTML = extras.map(p => productCardHTML(p)).join('');
 }
+
 function productCardHTML(p) {
   return `<div class="product-card" onclick="openProduct(${p.id})">
     <div class="product-img">${renderProductVisual(p)}</div>
@@ -2205,8 +2573,8 @@ function productCardHTML(p) {
     </div>
   </div>`;
 }
+
 function renderMenu() {
-  const db = DB.get();
   const cats = [
     {k:'all', n:'Tudo'},{k:'marmitas', n:'Marmitas'},{k:'carnes', n:'Carnes'},
     {k:'acompanhamentos', n:'Acompanhamentos'},{k:'saladas', n:'Saladas'},
@@ -2215,22 +2583,23 @@ function renderMenu() {
   $('menuChips').innerHTML = cats.map(c =>
     `<button class="chip ${menuFilter===c.k?'active':''}" onclick="setMenuFilter('${c.k}')">${c.n}</button>`
   ).join('');
-  let prods = db.products.filter(p=>p.active);
+  let prods = DB.getProducts().filter(p=>p.active);
   if (menuFilter!=='all') prods = prods.filter(p=>p.category===menuFilter);
   $('menuProducts').innerHTML = prods.length
     ? prods.map(p => productCardHTML(p)).join('')
     : '<div class="empty" style="grid-column:1/-1"><div class="ei">🍽️</div><h3>Sem produtos</h3><p>Nenhum item nesta categoria</p></div>';
 }
 function setMenuFilter(k) { menuFilter=k; renderMenu(); }
+
 function openProduct(id) {
-  const db = DB.get();
-  const p = db.products.find(x=>x.id===id);
+  const p = DB.getProducts().find(x=>x.id===id || String(x.id)===String(id));
   if (!p) return;
   if (!storeOpen()) return toast('Loja fechada no momento','error');
   if (p.customizable) openMarmitaCustomizer(p);
   else if (['carnes','acompanhamentos','saladas','guarnicoes'].includes(p.category)) toast('Selecione uma marmita para escolher este item','info');
   else openSimpleProduct(p);
 }
+
 function openSimpleProduct(p) {
   openModal(`
     <div class="modal-header"><h3>${p.name}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
@@ -2262,19 +2631,20 @@ function changeSimpleQty(d) {
   $('simpleQty').textContent = window._simpleQty;
   $('simpleTotal').textContent = fmt(window._simpleProduct.price * window._simpleQty);
 }
-function addSimpleToCart(id) {
-  const p = DB.get().products.find(x=>x.id===id);
-  const cart = getCart();
+async function addSimpleToCart(id) {
+  const p = DB.getProducts().find(x=>x.id===id || String(x.id)===String(id));
+  const cart = [...DB.getCart(currentUser.id)];
   const existing = cart.find(i => i.productId===id && !i.custom);
   if (existing) existing.qty += window._simpleQty;
   else cart.push({ cartId: genId(), productId: id, name: p.name, price: p.price, qty: window._simpleQty, emoji: p.emoji, image: p.image });
-  saveCart(cart);
+  await DB.saveCart(currentUser.id, cart);
+  updateCartBadge();
   closeModal();
   toast(`${p.name} adicionado!`,'success');
 }
 
 /* =========================================================
-   MONTAGEM DE MARMITA — CARDS COM FOTOGRAFIA
+   MONTAGEM DE MARMITA — CUSTOMIZADOR COM FOTOS
 ========================================================= */
 let customState = { size:null, meats:[], acomp:[], salad:[], guarn:[], obs:'' };
 let _currentCustomProduct = null;
@@ -2298,11 +2668,11 @@ function ingredientCardHTML(item, selected, disabled, onClickFn) {
 
 function renderCustomizer(p) {
   _currentCustomProduct = p;
-  const db = DB.get();
-  const carnes = db.products.filter(x=>x.category==='carnes' && x.active);
-  const acomp = db.products.filter(x=>x.category==='acompanhamentos' && x.active);
-  const saladas = db.products.filter(x=>x.category==='saladas' && x.active);
-  const guarn = db.products.filter(x=>x.category==='guarnicoes' && x.active);
+  const products = DB.getProducts();
+  const carnes = products.filter(x=>x.category==='carnes' && x.active);
+  const acomp = products.filter(x=>x.category==='acompanhamentos' && x.active);
+  const saladas = products.filter(x=>x.category==='saladas' && x.active);
+  const guarn = products.filter(x=>x.category==='guarnicoes' && x.active);
   const maxM = p.maxMeats;
 
   const modalBody = document.querySelector('#modalContent .modal-body');
@@ -2321,7 +2691,7 @@ function renderCustomizer(p) {
               customState.meats.includes(c.id),
               customState.meats.length>=maxM && !customState.meats.includes(c.id),
               `toggleMeat(${c.id},${maxM})`
-            )).join('')}
+            ).replace('class="ing-card ', `class="ing-card" data-meat-id="${c.id}" `)).join('')}
         </div>
       </div>
 
@@ -2385,9 +2755,8 @@ function renderCustomizer(p) {
 
 function toggleMeat(id, max) {
   const i = customState.meats.indexOf(id);
-  if (i >= 0) {
-    customState.meats.splice(i, 1);
-  } else {
+  if (i >= 0) customState.meats.splice(i, 1);
+  else {
     if (customState.meats.length >= max) return toast(`Máximo de ${max} carnes`, 'error');
     customState.meats.push(id);
   }
@@ -2407,33 +2776,16 @@ function updateCustomizerUI() {
   const maxM = p.maxMeats;
 
   document.querySelectorAll('#optListMeats .ing-card').forEach(el => {
-    const sel = customState.meats.includes(Number(el.dataset.meatId));
+    const id = Number(el.dataset.meatId);
+    const sel = customState.meats.includes(id);
     el.classList.toggle('selected', sel);
+    el.classList.toggle('disabled', !sel && customState.meats.length >= maxM);
   });
-  // Fallback: se não tem data-meat-id, usa a ordem
-  if (!document.querySelector('#optListMeats .ing-card[data-meat-id]')) {
-    const db = DB.get();
-    const carnes = db.products.filter(x=>x.category==='carnes' && x.active);
-    document.querySelectorAll('#optListMeats .ing-card').forEach((el, idx) => {
-      if (carnes[idx]) el.classList.toggle('selected', customState.meats.includes(carnes[idx].id));
-    });
-  }
   const cMeats = document.getElementById('counterMeats');
   if (cMeats) {
     cMeats.textContent = `${customState.meats.length}/${maxM}`;
     cMeats.classList.toggle('full', customState.meats.length === maxM);
   }
-
-  // Atualiza disabled dos cards de carne
-  const db = DB.get();
-  const carnes = db.products.filter(x=>x.category==='carnes' && x.active);
-  document.querySelectorAll('#optListMeats .ing-card').forEach((el, idx) => {
-    const item = carnes[idx];
-    if (!item) return;
-    const sel = customState.meats.includes(item.id);
-    el.classList.toggle('disabled', !sel && customState.meats.length >= maxM);
-    el.classList.toggle('selected', sel);
-  });
 
   ['acomp','salad','guarn'].forEach(type => {
     const listId = 'optList' + type.charAt(0).toUpperCase() + type.slice(1);
@@ -2447,12 +2799,12 @@ function updateCustomizerUI() {
   });
 }
 
-function addCustomToCart(pId) {
+async function addCustomToCart(pId) {
   if (customState.meats.length === 0) return toast('Escolha pelo menos 1 carne','error');
-  const db = DB.get();
-  const p = db.products.find(x=>x.id===pId);
-  const names = ids => ids.map(id => db.products.find(x=>x.id===id)?.name).filter(Boolean);
-  const cart = getCart();
+  const products = DB.getProducts();
+  const p = products.find(x=>x.id===pId || String(x.id)===String(pId));
+  const names = ids => ids.map(id => products.find(x=>x.id===id)?.name).filter(Boolean);
+  const cart = [...DB.getCart(currentUser.id)];
   cart.push({
     cartId: genId(), productId: pId, name: p.name, price: p.price, qty:1, emoji:'🍱', image: p.image,
     custom: true, size: p.size,
@@ -2462,17 +2814,17 @@ function addCustomToCart(pId) {
     guarn: names(customState.guarn),
     obs: customState.obs
   });
-  saveCart(cart);
+  await DB.saveCart(currentUser.id, cart);
+  updateCartBadge();
   closeModal();
   toast('Marmita adicionada ao carrinho!','success');
 }
-
 /* =========================================================
-   CARRINHO — DETALHADO E PROFISSIONAL
+   CARRINHO
 ========================================================= */
 function renderCart() {
-  const cart = getCart();
-  const db = DB.get();
+  const cart = DB.getCart(currentUser.id);
+  const cfg = DB.getConfig();
   if (cart.length === 0) {
     $('cartList').innerHTML = `<div class="empty"><div class="ei">🛒</div><h3>Carrinho vazio</h3><p>Adicione itens do cardápio</p><button class="btn-primary" style="width:auto;padding:12px 24px" onclick="showView('menu')">Ver cardápio</button></div>`;
     $('cartSummary').innerHTML = '';
@@ -2514,7 +2866,6 @@ function renderCart() {
     </div>`;
   }).join('');
   const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
-  const cfg = db.config;
   const deliveryFee = subtotal >= cfg.freeDeliveryAbove ? 0 : cfg.deliveryFee;
   const total = subtotal + deliveryFee;
   $('cartSummary').innerHTML = `
@@ -2533,17 +2884,22 @@ function renderCart() {
     </button>`;
   }
 }
-function changeCartQty(cartId, d) {
-  const cart = getCart();
+async function changeCartQty(cartId, d) {
+  const cart = [...DB.getCart(currentUser.id)];
   const item = cart.find(i=>i.cartId===cartId);
   if (!item) return;
   item.qty += d;
-  if (item.qty <= 0) { removeFromCart(cartId); return; }
-  saveCart(cart); renderCart();
+  if (item.qty <= 0) { await removeFromCart(cartId); return; }
+  await DB.saveCart(currentUser.id, cart);
+  renderCart();
+  updateCartBadge();
 }
-function removeFromCart(cartId) {
-  const cart = getCart().filter(i=>i.cartId!==cartId);
-  saveCart(cart); renderCart(); toast('Item removido','info');
+async function removeFromCart(cartId) {
+  const cart = DB.getCart(currentUser.id).filter(i=>i.cartId!==cartId);
+  await DB.saveCart(currentUser.id, cart);
+  renderCart();
+  updateCartBadge();
+  toast('Item removido','info');
 }
 
 /* =========================================================
@@ -2557,10 +2913,9 @@ function selectPay(el) {
   $('trocoField').style.display = selectedPay==='dinheiro' ? 'block' : 'none';
 }
 function renderCheckout() {
-  const cart = getCart();
+  const cart = DB.getCart(currentUser.id);
   if (cart.length===0) { showView('cart'); return; }
-  const db = DB.get();
-  const cfg = db.config;
+  const cfg = DB.getConfig();
   if (currentUser) {
     if (!$('ckName').value) $('ckName').value = currentUser.name || '';
     if (!$('ckPhone').value) $('ckPhone').value = currentUser.phone || '';
@@ -2589,8 +2944,8 @@ function lookupCep() {
 }
 
 let _placingOrder = false;
-function placeOrder() {
-  if (_placingOrder) return; // previne duplo clique
+async function placeOrder() {
+  if (_placingOrder) return;
   if (!selectedPay) return toast('Escolha forma de pagamento','error');
   const name = $('ckName').value.trim();
   const phone = $('ckPhone').value.trim();
@@ -2599,46 +2954,43 @@ function placeOrder() {
   const street = $('ckStreet').value.trim();
   const number = $('ckNumber').value.trim();
   if (!name || !phone || !city || !district || !street || !number) return toast('Preencha o endereço completo','error');
-  const cart = getCart();
+  const cart = DB.getCart(currentUser.id);
   if (!cart.length) return toast('Carrinho vazio','error');
-  const db = DB.get();
-  const cfg = db.config;
+  const cfg = DB.getConfig();
   const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
   if (subtotal < cfg.minOrder) return toast(`Pedido mínimo: ${fmt(cfg.minOrder)}`,'error');
   const deliveryFee = subtotal >= cfg.freeDeliveryAbove ? 0 : cfg.deliveryFee;
   const total = subtotal + deliveryFee;
 
-  // Gera ID personalizado (NR205 etc.) com unicidade garantida
-  const displayId = DB.generateOrderId(currentUser);
-
-  const order = {
-    id: genId(),
-    displayId,
-    userId: currentUser.id,
-    clientName: currentUser.name,
-    clientPhone: phone,
-    items: cart,
-    subtotal, deliveryFee, total,
-    payment: selectedPay,
-    troco: selectedPay==='dinheiro' ? parseFloat($('ckTroco').value||0) : null,
-    address: { name, phone, cep:$('ckCep').value, city, district, street, number, complement:$('ckComp').value, reference:$('ckRef').value },
-    status: 'received', createdAt: Date.now(),
-    statusHistory: [{status:'received', at:Date.now()}]
-  };
-
-  // Anti-duplo clique
   _placingOrder = true;
   const btn = $('btnConfirmOrder');
   if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> Enviando pedido...'; }
 
   try {
-    db.orders.unshift(order);
-    db.finance.push({ id: genId(), type:'income', desc:`Pedido ${displayId}`, value: total, at: Date.now() });
-    DB.set(db);
-    saveCart([]); closeModal();
+    const displayId = await DB.generateOrderId(currentUser);
+    const order = {
+      id: genId(),
+      displayId,
+      userId: currentUser.id,
+      clientName: currentUser.name,
+      clientPhone: phone,
+      items: cart,
+      subtotal, deliveryFee, total,
+      payment: selectedPay,
+      troco: selectedPay==='dinheiro' ? parseFloat($('ckTroco').value||0) : null,
+      address: { name, phone, cep:$('ckCep').value, city, district, street, number, complement:$('ckComp').value, reference:$('ckRef').value },
+      status: 'received', createdAt: Date.now(),
+      statusHistory: [{status:'received', at:Date.now()}]
+    };
+    await DB.saveOrder(order);
+    await DB.saveFinance({ id: genId(), type:'income', desc:`Pedido ${displayId}`, value: total, at: Date.now() });
+    await DB.saveCart(currentUser.id, []);
+    updateCartBadge();
+    closeModal();
     toast(`Pedido ${displayId} confirmado! 🎉`, 'success');
     showView('orders');
-  } catch (err) {
+  } catch (e) {
+    console.error(e);
     toast('Erro ao salvar pedido. Tente novamente.', 'error');
   } finally {
     _placingOrder = false;
@@ -2651,22 +3003,11 @@ function placeOrder() {
   }
 }
 
-function autoAdvanceOrder(orderId) {
-  const db = DB.get();
-  const o = db.orders.find(x=>x.id===orderId);
-  if (!o || o.status!=='confirmed') return;
-  o.status = 'preparing';
-  o.statusHistory.push({status:'preparing', at:Date.now()});
-  DB.set(db);
-  if (currentView==='orders') renderOrders();
-}
-
 /* =========================================================
-   MEUS PEDIDOS — TIMELINE PROFISSIONAL
+   MEUS PEDIDOS — TIMELINE
 ========================================================= */
 function renderOrders() {
-  const db = DB.get();
-  const orders = db.orders.filter(o=>o.userId===currentUser.id);
+  const orders = DB.getOrders().filter(o=>String(o.userId) === String(currentUser.id));
   if (orders.length===0) {
     $('ordersList').innerHTML = `<div class="empty"><div class="ei">📦</div><h3>Nenhum pedido</h3><p>Faça seu primeiro pedido!</p><button class="btn-primary" style="width:auto;padding:12px 24px" onclick="showView('menu')">Ver cardápio</button></div>`;
     return;
@@ -2734,21 +3075,16 @@ function renderOrders() {
 }
 
 /* =========================================================
-   CONTA — PERFIL
+   CONTA / PERFIL
 ========================================================= */
 let isEditingData = false;
 
 function renderAccount() {
-  const db = DB.get();
-  const u = db.users.find(x => x.id === currentUser.id) || currentUser;
-
-  const avatarData = (db.avatars && db.avatars[currentUser.id]) || null;
+  const u = DB.getUsers().find(x => String(x.id) === String(currentUser.id)) || currentUser;
+  const avatarData = DB.getAvatar(currentUser.id);
   const avatarEl = $('profileAvatar');
-  if (avatarData) {
-    avatarEl.innerHTML = `<img src="${avatarData}" alt="avatar">`;
-  } else {
-    avatarEl.textContent = (u.name || 'U').charAt(0).toUpperCase();
-  }
+  if (avatarData) avatarEl.innerHTML = `<img src="${avatarData}" alt="avatar">`;
+  else avatarEl.textContent = (u.name || 'U').charAt(0).toUpperCase();
 
   $('profileHeaderName').textContent = u.name || 'Usuário';
   $('profileHeaderPhone').textContent = u.phone || 'Sem telefone';
@@ -2777,9 +3113,9 @@ function toggleEditData() {
   if (isEditingData) $('accName').focus();
 }
 
-function saveProfile() {
-  const db = DB.get();
-  const u = db.users.find(x => x.id === currentUser.id);
+async function saveProfile() {
+  const u = DB.getUsers().find(x => String(x.id) === String(currentUser.id));
+  if (!u) return toast('Usuário não encontrado','error');
   const name = $('accName').value.trim();
   const phone = $('accPhone').value.trim();
   if (!name || name.length < 3) return toast('Nome inválido (mínimo 3 caracteres)', 'error');
@@ -2787,26 +3123,27 @@ function saveProfile() {
   if (phoneDigits.length < 10) return toast('Telefone inválido', 'error');
   u.name = name;
   u.phone = phone;
-  DB.set(db);
-  currentUser = u;
-  $('clientGreeting').textContent = `Olá, ${name.split(' ')[0]}!`;
-  isEditingData = false;
-  $('accName').style.display = 'none';
-  $('accPhone').style.display = 'none';
-  $('accNameVal').style.display = 'block';
-  $('accPhoneVal').style.display = 'block';
-  $('btnSaveData').style.display = 'none';
-  $('btnEditData').textContent = '✏️ Editar';
-  renderAccount();
-  toast('Dados salvos com sucesso!', 'success');
+  try {
+    await DB.saveUser(u);
+    currentUser = u;
+    $('clientGreeting').textContent = `Olá, ${name.split(' ')[0]}!`;
+    isEditingData = false;
+    $('accName').style.display = 'none';
+    $('accPhone').style.display = 'none';
+    $('accNameVal').style.display = 'block';
+    $('accPhoneVal').style.display = 'block';
+    $('btnSaveData').style.display = 'none';
+    $('btnEditData').textContent = '✏️ Editar';
+    renderAccount();
+    toast('Dados salvos com sucesso!', 'success');
+  } catch (e) { toast('Erro ao salvar','error'); }
 }
 
 /* =========================================================
    FOTO DE PERFIL
 ========================================================= */
 function openAvatarMenu() {
-  const db = DB.get();
-  const hasAvatar = !!(db.avatars && db.avatars[currentUser.id]);
+  const hasAvatar = !!DB.getAvatar(currentUser.id);
   openModal(`
     <div class="modal-header"><h3>📷 Foto de perfil</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
@@ -2833,8 +3170,7 @@ function openAvatarMenu() {
 }
 
 function previewAvatar() {
-  const db = DB.get();
-  const img = db.avatars[currentUser.id];
+  const img = DB.getAvatar(currentUser.id);
   if (!img) return;
   openModal(`
     <div class="modal-header"><h3>Foto de perfil</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
@@ -2855,7 +3191,6 @@ function onAvatarFileSelected(e) {
   const allowed = ['image/jpeg','image/jpg','image/png','image/webp'];
   if (!allowed.includes(file.type)) return toast('Formato inválido. Use JPG, PNG ou WEBP.', 'error');
   if (file.size > 5 * 1024 * 1024) return toast('Imagem muito grande (máx 5MB).', 'error');
-
   const reader = new FileReader();
   reader.onload = function(ev) {
     const img = new Image();
@@ -2881,7 +3216,7 @@ function onAvatarFileSelected(e) {
 function saveAvatar(dataUrl) {
   const img = new Image();
   img.src = dataUrl;
-  img.onload = () => {
+  img.onload = async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 300; canvas.height = 300;
     const ctx = canvas.getContext('2d');
@@ -2891,43 +3226,36 @@ function saveAvatar(dataUrl) {
     ctx.drawImage(img, sx, sy, size, size, 0, 0, 300, 300);
     const compressed = canvas.toDataURL('image/jpeg', 0.85);
     try {
-      const db = DB.get();
-      if (!db.avatars) db.avatars = {};
-      db.avatars[currentUser.id] = compressed;
-      DB.set(db);
+      await DB.saveAvatar(currentUser.id, compressed);
       closeModal();
       renderAccount();
       toast('Foto atualizada com sucesso!', 'success');
-    } catch (err) {
-      toast('Erro ao salvar. Tente uma imagem menor.', 'error');
-    }
+    } catch (err) { toast('Erro ao salvar. Tente uma imagem menor.', 'error'); }
   };
 }
 
-function removeAvatar() {
+async function removeAvatar() {
   if (!confirm('Remover sua foto de perfil?')) return;
-  const db = DB.get();
-  if (db.avatars) delete db.avatars[currentUser.id];
-  DB.set(db);
-  closeModal();
-  renderAccount();
-  toast('Foto removida', 'info');
+  try {
+    await DB.saveAvatar(currentUser.id, '');
+    closeModal();
+    renderAccount();
+    toast('Foto removida', 'info');
+  } catch (e) { toast('Erro ao remover','error'); }
 }
 
 /* =========================================================
    ENDEREÇOS
 ========================================================= */
 function renderAddresses() {
-  const db = DB.get();
-  const addrs = db.addresses?.[currentUser.id] || [];
+  const addrs = DB.getAddresses(currentUser.id);
   const el = $('addressList');
   if (!addrs.length) {
-    el.innerHTML = `
-      <div class="empty-fav" style="padding:20px">
-        <div class="ef-icon">📍</div>
-        <p>Você ainda não possui endereços cadastrados.</p>
-        <button class="btn-edit-data" onclick="openNewAddress()">+ Cadastrar endereço</button>
-      </div>`;
+    el.innerHTML = `<div class="empty-fav" style="padding:20px">
+      <div class="ef-icon">📍</div>
+      <p>Você ainda não possui endereços cadastrados.</p>
+      <button class="btn-edit-data" onclick="openNewAddress()">+ Cadastrar endereço</button>
+    </div>`;
     return;
   }
   el.innerHTML = addrs.map((a, idx) => `
@@ -2955,8 +3283,7 @@ function renderAddresses() {
 let _addrDraft = { type: 'residential' };
 
 function openNewAddress(idx) {
-  const db = DB.get();
-  const addrs = db.addresses?.[currentUser.id] || [];
+  const addrs = DB.getAddresses(currentUser.id);
   const isEdit = typeof idx === 'number';
   const a = isEdit ? addrs[idx] : { type: 'residential', primary: addrs.length === 0 };
   _addrDraft = { type: a.type || 'residential', idx: isEdit ? idx : null };
@@ -2985,19 +3312,16 @@ function openNewAddress(idx) {
           </div>
         </div>
       </div>
-
       <div class="form-field" id="f_label">
         <label>Identificação do endereço <span class="req">*</span></label>
         <input id="addrLabel" placeholder="Ex: Casa, Trabalho, Apartamento" value="${a.label||''}" maxlength="40">
         <div class="field-msg">Informe uma identificação</div>
       </div>
-
       <div class="form-field" id="f_cep">
         <label>CEP <span class="req">*</span></label>
         <input id="addrCep" placeholder="00000-000" value="${a.cep||''}" maxlength="9" inputmode="numeric" oninput="maskCep(this);onCepChange()">
         <div class="field-msg">CEP inválido (8 dígitos)</div>
       </div>
-
       <div class="form-row-2">
         <div class="form-field" id="f_street">
           <label>Rua / Avenida <span class="req">*</span></label>
@@ -3010,18 +3334,15 @@ function openNewAddress(idx) {
           <div class="field-msg">Informe o número</div>
         </div>
       </div>
-
       <div class="form-field" id="f_comp">
         <label>Complemento</label>
         <input id="addrComp" placeholder="Apto, bloco, casa 2... (opcional)" value="${a.complement||''}" maxlength="60">
       </div>
-
       <div class="form-field" id="f_district">
         <label>Bairro <span class="req">*</span></label>
         <input id="addrDistrict" placeholder="Nome do bairro" value="${a.district||''}">
         <div class="field-msg">Informe o bairro</div>
       </div>
-
       <div class="form-row-2">
         <div class="form-field" id="f_city">
           <label>Cidade <span class="req">*</span></label>
@@ -3034,12 +3355,10 @@ function openNewAddress(idx) {
           <div class="field-msg">Informe a UF</div>
         </div>
       </div>
-
       <div class="form-field" id="f_ref">
         <label>Referência para entrega</label>
         <input id="addrRef" placeholder="Ex: Próximo ao mercado (opcional)" value="${a.reference||''}" maxlength="80">
       </div>
-
       <div class="addr-primary-toggle">
         <input type="checkbox" id="addrPrimary" ${a.primary?'checked':''}>
         <label for="addrPrimary">
@@ -3086,13 +3405,11 @@ function onCepChange() {
 
 function editAddress(idx) { openNewAddress(idx); }
 
-function saveAddress() {
+async function saveAddress() {
   document.querySelectorAll('.form-field.has-error').forEach(f => f.classList.remove('has-error'));
-
   const type = _addrDraft.type;
   const label = $('addrLabel').value.trim();
-  const cepRaw = $('addrCep').value.trim();
-  const cep = cepRaw.replace(/\D/g,'');
+  const cep = $('addrCep').value.replace(/\D/g,'');
   const street = $('addrStreet').value.trim();
   const number = $('addrNumber').value.trim();
   const complement = $('addrComp').value.trim();
@@ -3101,7 +3418,6 @@ function saveAddress() {
   const state = $('addrState').value.trim().toUpperCase();
   const reference = $('addrRef').value.trim();
   const isPrimary = $('addrPrimary').checked;
-
   let hasError = false;
   if (!label) { $('f_label').classList.add('has-error'); hasError = true; }
   if (cep.length !== 8) { $('f_cep').classList.add('has-error'); hasError = true; }
@@ -3110,108 +3426,94 @@ function saveAddress() {
   if (!district) { $('f_district').classList.add('has-error'); hasError = true; }
   if (!city) { $('f_city').classList.add('has-error'); hasError = true; }
   if (!state || state.length !== 2) { $('f_state').classList.add('has-error'); hasError = true; }
-
   if (hasError) return toast('Preencha os campos destacados', 'error');
 
-  const db = DB.get();
-  if (!db.addresses) db.addresses = {};
-  if (!db.addresses[currentUser.id]) db.addresses[currentUser.id] = [];
-
-  const addr = {
-    id: genId(),
-    type, label, cep, street, number, complement, district, city, state, reference,
-    primary: isPrimary
-  };
-
+  const addrs = [...DB.getAddresses(currentUser.id)];
+  const addr = { id: genId(), type, label, cep, street, number, complement, district, city, state, reference, primary: isPrimary };
   const idx = _addrDraft.idx;
-  if (typeof idx === 'number' && db.addresses[currentUser.id][idx]) {
-    addr.id = db.addresses[currentUser.id][idx].id || addr.id;
-    db.addresses[currentUser.id][idx] = addr;
-  } else {
-    db.addresses[currentUser.id].push(addr);
-  }
+  if (typeof idx === 'number' && addrs[idx]) {
+    addr.id = addrs[idx].id || addr.id;
+    addrs[idx] = addr;
+  } else addrs.push(addr);
 
   if (isPrimary) {
-    db.addresses[currentUser.id].forEach((a, i) => {
+    addrs.forEach((a, i) => {
       if (typeof idx === 'number' ? i !== idx : a.id !== addr.id) a.primary = false;
     });
-  } else if (!db.addresses[currentUser.id].some(a => a.primary)) {
-    db.addresses[currentUser.id][0].primary = true;
+  } else if (!addrs.some(a => a.primary)) {
+    addrs[0].primary = true;
   }
 
-  DB.set(db);
-  closeModal();
-  renderAddresses();
-  toast('Endereço salvo com sucesso!', 'success');
+  try {
+    await DB.saveAddresses(currentUser.id, addrs);
+    closeModal();
+    renderAddresses();
+    toast('Endereço salvo com sucesso!', 'success');
+  } catch (e) { toast('Erro ao salvar','error'); }
 }
 
-function deleteAddress(idx) {
+async function deleteAddress(idx) {
   if (!confirm('Excluir este endereço?')) return;
-  const db = DB.get();
-  db.addresses[currentUser.id].splice(idx, 1);
-  if (db.addresses[currentUser.id].length && !db.addresses[currentUser.id].some(a=>a.primary)) {
-    db.addresses[currentUser.id][0].primary = true;
-  }
-  DB.set(db);
-  renderAddresses();
-  toast('Endereço excluído', 'info');
+  const addrs = [...DB.getAddresses(currentUser.id)];
+  addrs.splice(idx, 1);
+  if (addrs.length && !addrs.some(a=>a.primary)) addrs[0].primary = true;
+  try {
+    await DB.saveAddresses(currentUser.id, addrs);
+    renderAddresses();
+    toast('Endereço excluído', 'info');
+  } catch (e) { toast('Erro','error'); }
 }
 
-function setPrimaryAddress(idx) {
-  const db = DB.get();
-  db.addresses[currentUser.id].forEach((a,i) => { a.primary = (i === idx); });
-  DB.set(db);
-  renderAddresses();
-  toast('Endereço principal atualizado!', 'success');
+async function setPrimaryAddress(idx) {
+  const addrs = [...DB.getAddresses(currentUser.id)];
+  addrs.forEach((a,i) => { a.primary = (i === idx); });
+  try {
+    await DB.saveAddresses(currentUser.id, addrs);
+    renderAddresses();
+    toast('Endereço principal atualizado!', 'success');
+  } catch (e) { toast('Erro','error'); }
 }
 
 /* =========================================================
    FAVORITOS
 ========================================================= */
 function renderFavorites() {
-  const db = DB.get();
   const el = $('favList');
-  const favs = db.favorites?.[currentUser.id] || [];
+  const favs = DB.getFavorites(currentUser.id);
   if (!favs.length) {
-    el.innerHTML = `
-      <div class="empty-fav">
-        <div class="ef-icon">❤️</div>
-        <p>Você ainda não possui favoritos. Explore nosso cardápio e salve suas marmitas preferidas!</p>
-        <button class="btn-edit-data" onclick="showView('menu')">Explorar cardápio</button>
-      </div>`;
+    el.innerHTML = `<div class="empty-fav">
+      <div class="ef-icon">❤️</div>
+      <p>Você ainda não possui favoritos. Explore nosso cardápio e salve suas marmitas preferidas!</p>
+      <button class="btn-edit-data" onclick="showView('menu')">Explorar cardápio</button>
+    </div>`;
     return;
   }
   el.innerHTML = favs.map(pid => {
-    const p = db.products.find(x=>x.id===pid);
+    const p = DB.getProducts().find(x=>String(x.id)===String(pid));
     if (!p) return '';
-    return `
-      <div class="fav-item-card">
-        <div class="fi-img">${p.image ? `<img src="${p.image}">` : (p.emoji||'🍽️')}</div>
-        <div class="fi-body">
-          <h5>${p.name}</h5>
-          <p>${p.price>0?fmt(p.price):'Incluso'}</p>
-        </div>
-        <div class="fi-actions">
-          <button class="btn-sm primary" onclick="openProduct(${p.id})" title="Adicionar">🛒</button>
-          <button class="btn-sm danger" onclick="toggleFavorite(${p.id})" title="Remover">🗑️</button>
-        </div>
-      </div>`;
+    return `<div class="fav-item-card">
+      <div class="fi-img">${p.image ? `<img src="${p.image}">` : (p.emoji||'🍽️')}</div>
+      <div class="fi-body">
+        <h5>${p.name}</h5>
+        <p>${p.price>0?fmt(p.price):'Incluso'}</p>
+      </div>
+      <div class="fi-actions">
+        <button class="btn-sm primary" onclick="openProduct(${p.id})" title="Adicionar">🛒</button>
+        <button class="btn-sm danger" onclick="toggleFavorite(${p.id})" title="Remover">🗑️</button>
+      </div>
+    </div>`;
   }).join('');
 }
-function toggleFavorite(pid) {
-  const db = DB.get();
-  if (!db.favorites) db.favorites = {};
-  if (!db.favorites[currentUser.id]) db.favorites[currentUser.id] = [];
-  const arr = db.favorites[currentUser.id];
-  const i = arr.indexOf(pid);
-  if (i >= 0) arr.splice(i, 1); else arr.push(pid);
-  DB.set(db);
-  renderFavorites();
+
+async function toggleFavorite(pid) {
+  const favs = [...DB.getFavorites(currentUser.id)];
+  const i = favs.indexOf(pid);
+  if (i >= 0) favs.splice(i, 1); else favs.push(pid);
+  try { await DB.saveFavorites(currentUser.id, favs); renderFavorites(); } catch(e){}
 }
 
 function renderAccountOrdersPreview() {
-  const db = DB.get();
-  const orders = db.orders.filter(o=>o.userId===currentUser.id).slice(0, 2);
+  const orders = DB.getOrders().filter(o=>String(o.userId)===String(currentUser.id)).slice(0, 2);
   const el = $('accountOrdersPreview');
   if (!orders.length) {
     el.innerHTML = '<div class="empty-fav" style="padding:16px"><p style="font-size:12px;margin-bottom:0">Nenhum pedido ainda</p></div>';
@@ -3220,16 +3522,14 @@ function renderAccountOrdersPreview() {
   const statusLabels = {received:'Recebido', confirmed:'Confirmado', preparing:'Preparando', ready:'Pronto', delivering:'Em entrega', delivered:'Entregue', cancelled:'Cancelado'};
   el.innerHTML = orders.map(o => {
     const code = o.displayId || ('#'+String(o.id).slice(-5));
-    return `
-    <div style="padding:12px;background:#fafafa;border-radius:10px;margin-bottom:8px;border:1px solid var(--border)">
+    return `<div style="padding:12px;background:#fafafa;border-radius:10px;margin-bottom:8px;border:1px solid var(--border)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
         <strong style="font-size:13px;color:var(--primary)">${code}</strong>
         <span class="badge ${o.status}" style="font-size:9px">${statusLabels[o.status]}</span>
       </div>
       <div style="font-size:11px;color:var(--text-light)">${new Date(o.createdAt).toLocaleDateString('pt-BR')} • ${o.items.length} item(s)</div>
       <div style="font-size:13px;font-weight:800;color:var(--primary);margin-top:4px">${fmt(o.total)}</div>
-    </div>
-  `;
+    </div>`;
   }).join('');
 }
 
@@ -3250,24 +3550,25 @@ function openChangePassword() {
     </div>
   `);
 }
-function saveNewPassword() {
+async function saveNewPassword() {
   const oldPass = $('cpOld').value;
   const newPass = $('cpNew').value;
   const newPass2 = $('cpNew2').value;
-  const db = DB.get();
-  const u = db.users.find(x=>x.id===currentUser.id);
+  const u = DB.getUsers().find(x=>String(x.id)===String(currentUser.id));
+  if (!u) return toast('Usuário não encontrado','error');
   if (u.password !== oldPass) return toast('Senha atual incorreta', 'error');
   if (newPass.length < 6) return toast('Nova senha deve ter 6+ caracteres', 'error');
   if (newPass !== newPass2) return toast('As senhas não coincidem', 'error');
   u.password = newPass;
-  DB.set(db);
-  currentUser = u;
-  closeModal();
-  toast('Senha alterada com sucesso!', 'success');
+  try {
+    await DB.saveUser(u);
+    currentUser = u;
+    closeModal();
+    toast('Senha alterada com sucesso!', 'success');
+  } catch (e) { toast('Erro ao salvar','error'); }
 }
 function openNotifications() {
-  const db = DB.get();
-  const prefs = db.notifPrefs?.[currentUser.id] || { status: true, promos: false, email: true };
+  const prefs = DB.getNotifPrefs(currentUser.id);
   openModal(`
     <div class="modal-header"><h3>🔔 Notificações</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
@@ -3293,25 +3594,24 @@ function openNotifications() {
     </div>
   `);
 }
-function saveNotifications() {
-  const db = DB.get();
-  if (!db.notifPrefs) db.notifPrefs = {};
-  db.notifPrefs[currentUser.id] = {
+async function saveNotifications() {
+  const prefs = {
     status: $('notifStatus').checked,
     promos: $('notifPromos').checked,
     email: $('notifEmail').checked
   };
-  DB.set(db);
-  closeModal();
-  toast('Preferências salvas!', 'success');
+  try {
+    await DB.saveNotifPrefs(currentUser.id, prefs);
+    closeModal();
+    toast('Preferências salvas!', 'success');
+  } catch (e) { toast('Erro','error'); }
 }
 
 /* =========================================================
    DOCUMENTOS LEGAIS — CLIENTE
 ========================================================= */
 function openLegalDoc(type) {
-  const db = DB.get();
-  const doc = db.legalDocs?.[type];
+  const doc = DB.getLegal(type);
   if (!doc || !doc.published || !doc.content) {
     openModal(`
       <div class="modal-header"><h3>${type==='privacy'?'🔒 Política de Privacidade':'📋 Termos de Uso'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
@@ -3345,8 +3645,7 @@ function openLegalDoc(type) {
 }
 
 function openStoreInfo() {
-  const db = DB.get();
-  const c = db.config;
+  const c = DB.getConfig();
   openModal(`
     <div class="modal-header"><h3>🏪 ${c.brandName||'MarmitaXpress'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
@@ -3368,6 +3667,7 @@ function openStoreInfo() {
     <div class="modal-foot"><button class="btn-save" onclick="closeModal()" style="flex:1;justify-content:center">Fechar</button></div>
   `);
 }
+
 /* =========================================================
    ADMIN — VISÃO GERAL
 ========================================================= */
@@ -3397,26 +3697,23 @@ function adminView(v, btn) {
   if (window.innerWidth<900) closeSidebar();
 }
 
-/* =========================================================
-   DASHBOARD — CARDS CLICÁVEIS
-========================================================= */
 function renderAdminDashboard() {
-  const db = DB.get();
+  const orders = DB.getOrders();
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const week = today - 7*24*3600*1000;
   const month = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-  const completedOrders = db.orders.filter(o=>o.status!=='cancelled');
+  const completedOrders = orders.filter(o=>o.status!=='cancelled');
   const revenueDay = completedOrders.filter(o=>o.createdAt>=today).reduce((s,o)=>s+o.total,0);
   const revenueWeek = completedOrders.filter(o=>o.createdAt>=week).reduce((s,o)=>s+o.total,0);
   const revenueMonth = completedOrders.filter(o=>o.createdAt>=month).reduce((s,o)=>s+o.total,0);
   const ticket = completedOrders.length ? completedOrders.reduce((s,o)=>s+o.total,0)/completedOrders.length : 0;
   const statusCount = {};
   ['received','confirmed','preparing','ready','delivering','delivered','cancelled'].forEach(s=>{
-    statusCount[s] = db.orders.filter(o=>o.status===s).length;
+    statusCount[s] = orders.filter(o=>o.status===s).length;
   });
   const prodCount = {};
-  db.orders.forEach(o => o.items.forEach(i => { prodCount[i.name] = (prodCount[i.name]||0) + i.qty; }));
+  orders.forEach(o => o.items.forEach(i => { prodCount[i.name] = (prodCount[i.name]||0) + i.qty; }));
   const topProducts = Object.entries(prodCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const days = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   const salesByDay = [];
@@ -3427,74 +3724,22 @@ function renderAdminDashboard() {
     salesByDay.push({label:days[d.getDay()], value:val});
   }
   const maxSale = Math.max(...salesByDay.map(x=>x.value), 1);
-  const clients = db.users.filter(u=>u.role!=='admin').length;
+  const clients = DB.getUsers().filter(u=>u.role!=='admin').length;
 
   $('adminMain').innerHTML = `
     <h2>Dashboard</h2>
-
     <div class="stats-grid">
-      <div class="stat-card green" onclick="openDashboardDetail('revenue-day')">
-        <div class="si">💵</div>
-        <div class="sl">Faturamento hoje</div>
-        <div class="sv">${fmt(revenueDay)}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card blue" onclick="openDashboardDetail('revenue-week')">
-        <div class="si">📅</div>
-        <div class="sl">Esta semana</div>
-        <div class="sv">${fmt(revenueWeek)}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card yellow" onclick="openDashboardDetail('revenue-month')">
-        <div class="si">📆</div>
-        <div class="sl">Este mês</div>
-        <div class="sv">${fmt(revenueMonth)}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card purple" onclick="openDashboardDetail('ticket')">
-        <div class="si">🎯</div>
-        <div class="sl">Ticket médio</div>
-        <div class="sv">${fmt(ticket)}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card blue" onclick="openDashboardDetail('received')">
-        <div class="si">📦</div>
-        <div class="sl">Pedidos novos</div>
-        <div class="sv">${statusCount.received}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card yellow" onclick="openDashboardDetail('preparing')">
-        <div class="si">👨‍🍳</div>
-        <div class="sl">Em preparação</div>
-        <div class="sv">${statusCount.preparing}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card green" onclick="openDashboardDetail('delivered')">
-        <div class="si">🎉</div>
-        <div class="sl">Concluídos</div>
-        <div class="sv">${statusCount.delivered}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card red" onclick="openDashboardDetail('cancelled')">
-        <div class="si">❌</div>
-        <div class="sl">Cancelados</div>
-        <div class="sv">${statusCount.cancelled}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card cyan" onclick="openDashboardDetail('clients')">
-        <div class="si">👥</div>
-        <div class="sl">Clientes</div>
-        <div class="sv">${clients}</div>
-        <div class="stat-arrow">→</div>
-      </div>
-      <div class="stat-card blue" onclick="openDashboardDetail('delivering')">
-        <div class="si">🛵</div>
-        <div class="sl">Em entrega</div>
-        <div class="sv">${statusCount.delivering}</div>
-        <div class="stat-arrow">→</div>
-      </div>
+      <div class="stat-card green" onclick="openDashboardDetail('revenue-day')"><div class="si">💵</div><div class="sl">Faturamento hoje</div><div class="sv">${fmt(revenueDay)}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card blue" onclick="openDashboardDetail('revenue-week')"><div class="si">📅</div><div class="sl">Esta semana</div><div class="sv">${fmt(revenueWeek)}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card yellow" onclick="openDashboardDetail('revenue-month')"><div class="si">📆</div><div class="sl">Este mês</div><div class="sv">${fmt(revenueMonth)}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card purple" onclick="openDashboardDetail('ticket')"><div class="si">🎯</div><div class="sl">Ticket médio</div><div class="sv">${fmt(ticket)}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card blue" onclick="openDashboardDetail('received')"><div class="si">📦</div><div class="sl">Pedidos novos</div><div class="sv">${statusCount.received}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card yellow" onclick="openDashboardDetail('preparing')"><div class="si">👨‍🍳</div><div class="sl">Em preparação</div><div class="sv">${statusCount.preparing}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card green" onclick="openDashboardDetail('delivered')"><div class="si">🎉</div><div class="sl">Concluídos</div><div class="sv">${statusCount.delivered}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card red" onclick="openDashboardDetail('cancelled')"><div class="si">❌</div><div class="sl">Cancelados</div><div class="sv">${statusCount.cancelled}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card cyan" onclick="openDashboardDetail('clients')"><div class="si">👥</div><div class="sl">Clientes</div><div class="sv">${clients}</div><div class="stat-arrow">→</div></div>
+      <div class="stat-card blue" onclick="openDashboardDetail('delivering')"><div class="si">🛵</div><div class="sl">Em entrega</div><div class="sv">${statusCount.delivering}</div><div class="stat-arrow">→</div></div>
     </div>
-
     <h3 style="font-size:16px;color:var(--secondary);margin:20px 0 12px">📊 Faturamento últimos 7 dias</h3>
     <div class="table-wrap" style="padding:16px">
       <div class="bar-chart">
@@ -3507,7 +3752,6 @@ function renderAdminDashboard() {
         `).join('')}
       </div>
     </div>
-
     <h3 style="font-size:16px;color:var(--secondary);margin:20px 0 12px">🔥 Produtos mais vendidos</h3>
     <div class="table-wrap">
       <table>
@@ -3518,71 +3762,43 @@ function renderAdminDashboard() {
       </table>
     </div>
   `;
-  const newOrders = db.orders.filter(o=>o.status==='received').length;
-  const badge = $('newOrderBadge');
-  if (badge) {
-    if (newOrders>0) { badge.style.display='inline-block'; badge.textContent=newOrders; }
-    else badge.style.display='none';
-  }
+  updateNewOrderBadge();
 }
 
-/* Abre o detalhe correspondente ao clicar em um card do dashboard */
 function openDashboardDetail(kind) {
-  const db = DB.get();
+  const orders = DB.getOrders();
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const week = today - 7*24*3600*1000;
   const month = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-
-  let title = '', orders = [], subtitle = '';
-
-  if (kind === 'revenue-day') {
-    title = 'Faturamento de hoje';
-    orders = db.orders.filter(o=>o.createdAt>=today && o.status!=='cancelled');
-    subtitle = `Período: ${new Date(today).toLocaleDateString('pt-BR')} até agora`;
-  } else if (kind === 'revenue-week') {
-    title = 'Faturamento desta semana';
-    orders = db.orders.filter(o=>o.createdAt>=week && o.status!=='cancelled');
-    subtitle = 'Últimos 7 dias';
-  } else if (kind === 'revenue-month') {
-    title = 'Faturamento deste mês';
-    orders = db.orders.filter(o=>o.createdAt>=month && o.status!=='cancelled');
-    subtitle = `Mês de ${now.toLocaleDateString('pt-BR', {month:'long', year:'numeric'})}`;
-  } else if (kind === 'ticket') {
-    title = 'Ticket médio';
-    orders = db.orders.filter(o=>o.status!=='cancelled');
-    subtitle = 'Pedidos considerados no cálculo';
-  } else if (kind === 'clients') {
-    adminView('clients');
-    return;
-  } else {
-    // status específico: received, preparing, delivered, cancelled, delivering
-    const statusLabels = {received:'Pedidos novos', confirmed:'Pedidos confirmados', preparing:'Em preparação', ready:'Prontos para entrega', delivering:'Em entrega', delivered:'Concluídos', cancelled:'Cancelados'};
-    title = statusLabels[kind] || kind;
-    orders = db.orders.filter(o=>o.status===kind);
-    subtitle = `${orders.length} pedido(s) com status "${title}"`;
+  let title = '', list = [], subtitle = '';
+  if (kind === 'revenue-day') { title='Faturamento de hoje'; list=orders.filter(o=>o.createdAt>=today && o.status!=='cancelled'); subtitle=`Período: ${new Date(today).toLocaleDateString('pt-BR')} até agora`; }
+  else if (kind === 'revenue-week') { title='Faturamento desta semana'; list=orders.filter(o=>o.createdAt>=week && o.status!=='cancelled'); subtitle='Últimos 7 dias'; }
+  else if (kind === 'revenue-month') { title='Faturamento deste mês'; list=orders.filter(o=>o.createdAt>=month && o.status!=='cancelled'); subtitle=`Mês de ${now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}`; }
+  else if (kind === 'ticket') { title='Ticket médio'; list=orders.filter(o=>o.status!=='cancelled'); subtitle='Pedidos considerados no cálculo'; }
+  else if (kind === 'clients') { adminView('clients'); return; }
+  else {
+    const labels = {received:'Pedidos novos', confirmed:'Pedidos confirmados', preparing:'Em preparação', ready:'Prontos para entrega', delivering:'Em entrega', delivered:'Concluídos', cancelled:'Cancelados'};
+    title = labels[kind] || kind;
+    list = orders.filter(o=>o.status===kind);
+    subtitle = `${list.length} pedido(s) com status "${title}"`;
   }
-
-  const total = orders.reduce((s,o)=>s+o.total,0);
-  const avg = orders.length ? total/orders.length : 0;
-
-  const html = `
-    <div class="modal-header">
-      <h3>${title}</h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
+  const total = list.reduce((s,o)=>s+o.total,0);
+  const avg = list.length ? total/list.length : 0;
+  openModal(`
+    <div class="modal-header"><h3>${title}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <p style="font-size:12px;color:var(--text-light);margin-bottom:14px">${subtitle}</p>
       <div class="stats-grid" style="margin-bottom:16px">
-        <div class="stat-card"><div class="si">📦</div><div class="sl">Pedidos</div><div class="sv">${orders.length}</div></div>
+        <div class="stat-card"><div class="si">📦</div><div class="sl">Pedidos</div><div class="sv">${list.length}</div></div>
         <div class="stat-card green"><div class="si">💰</div><div class="sl">Total</div><div class="sv">${fmt(total)}</div></div>
         <div class="stat-card purple"><div class="si">🎯</div><div class="sl">Ticket médio</div><div class="sv">${fmt(avg)}</div></div>
       </div>
-      ${orders.length === 0 ? '<div class="empty"><div class="ei">📦</div><h3>Sem pedidos</h3><p>Nenhum pedido neste período</p></div>' : `
+      ${list.length === 0 ? '<div class="empty"><div class="ei">📦</div><h3>Sem pedidos</h3><p>Nenhum pedido neste período</p></div>' : `
       <div style="max-height:50vh;overflow-y:auto">
-        ${orders.map(o => {
+        ${list.map(o => {
           const code = o.displayId || ('#'+String(o.id).slice(-5));
-          const client = db.users.find(u=>u.id===o.userId);
+          const client = DB.getUsers().find(u=>String(u.id)===String(o.userId));
           const statusLabels = {received:'Recebido', confirmed:'Confirmado', preparing:'Preparando', ready:'Pronto', delivering:'Em entrega', delivered:'Entregue', cancelled:'Cancelado'};
           return `<div style="padding:12px;background:#fafafa;border-radius:10px;margin-bottom:8px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px">
             <div style="min-width:0;flex:1">
@@ -3590,28 +3806,23 @@ function openDashboardDetail(kind) {
               <div style="font-size:11px;color:var(--text-light)">${new Date(o.createdAt).toLocaleString('pt-BR')} • ${client?.name || o.address?.name || 'Cliente'}</div>
               <span class="badge ${o.status}" style="font-size:9px;margin-top:4px">${statusLabels[o.status] || o.status}</span>
             </div>
-            <div style="text-align:right;flex-shrink:0">
-              <div style="font-weight:800;font-size:15px;color:var(--secondary)">${fmt(o.total)}</div>
-            </div>
+            <div style="text-align:right;flex-shrink:0"><div style="font-weight:800;font-size:15px;color:var(--secondary)">${fmt(o.total)}</div></div>
           </div>`;
         }).join('')}
       </div>`}
     </div>
     <div class="modal-foot">
       <button class="btn-reset" onclick="closeModal()" style="flex:1">Fechar</button>
-      ${['received','confirmed','preparing','ready','delivering','delivered','cancelled'].includes(kind) ?
-        `<button class="btn-save" onclick="closeModal();adminView('orders')" style="flex:1;justify-content:center">Ver em Pedidos</button>` : ''}
+      ${['received','confirmed','preparing','ready','delivering','delivered','cancelled'].includes(kind) ? `<button class="btn-save" onclick="closeModal();adminView('orders')" style="flex:1;justify-content:center">Ver em Pedidos</button>` : ''}
     </div>
-  `;
-  openModal(html);
+  `);
 }
 
 /* =========================================================
-   PEDIDOS — CARTÃO EXPANSÍVEL PROFISSIONAL
+   PEDIDOS ADMIN — CARTÃO EXPANSÍVEL
 ========================================================= */
 function renderAdminOrders() {
-  const db = DB.get();
-  const orders = db.orders;
+  const orders = DB.getOrders();
   $('adminMain').innerHTML = `
     <h2>Gerenciamento de pedidos</h2>
     <div class="filter-tabs">
@@ -3628,7 +3839,6 @@ function renderAdminOrders() {
   `;
   renderAdminOrdersList('all');
 }
-
 let adminOrderFilter = 'all';
 function filterAdminOrders(f, btn) {
   adminOrderFilter = f;
@@ -3637,106 +3847,55 @@ function filterAdminOrders(f, btn) {
   renderAdminOrdersList(f);
 }
 
-/* Guarda quais cartões estão expandidos (para preservar após re-render) */
 let _expandedOrders = new Set();
 
 function renderAdminOrdersList(filter) {
-  const db = DB.get();
-  let orders = db.orders;
+  let orders = DB.getOrders();
   if (filter!=='all') orders = orders.filter(o=>o.status===filter);
   const statusLabels = {received:'Recebido', confirmed:'Confirmado', preparing:'Preparando', ready:'Pronto', delivering:'Em entrega', delivered:'Entregue', cancelled:'Cancelado'};
   const payLabels = {pix:'PIX', dinheiro:'Dinheiro', credito:'Crédito', debito:'Débito'};
-
   if (!orders.length) {
     $('adminOrdersList').innerHTML = '<div class="empty"><div class="ei">📦</div><h3>Nenhum pedido</h3><p>Não há pedidos nesta categoria</p></div>';
     return;
   }
-
   $('adminOrdersList').innerHTML = orders.map(o => {
-    const client = db.users.find(u=>u.id===o.userId);
+    const client = DB.getUsers().find(u=>String(u.id)===String(o.userId));
     const addr = o.address || {};
     const code = o.displayId || ('#'+String(o.id).slice(-5));
     const expanded = _expandedOrders.has(o.id);
-
-    // Monta os chips de ingredientes por categoria
-    function renderIngredientGroups(item) {
+    function renderIngGroups(item) {
       if (!item.custom) return '';
-      const groups = [];
-      if (item.meats && item.meats.length) {
-        groups.push(`<div class="aoc-ingredient-group">
-          <div class="aoc-ing-label">🥩 Carnes</div>
-          <div class="aoc-ing-items">${item.meats.map(m => `<span class="aoc-ing-chip">${m}</span>`).join('')}</div>
-        </div>`);
-      }
-      if (item.acomp && item.acomp.length) {
-        groups.push(`<div class="aoc-ingredient-group">
-          <div class="aoc-ing-label">🍚 Acompanhamentos</div>
-          <div class="aoc-ing-items">${item.acomp.map(a => `<span class="aoc-ing-chip">${a}</span>`).join('')}</div>
-        </div>`);
-      }
-      if (item.salad && item.salad.length) {
-        groups.push(`<div class="aoc-ingredient-group">
-          <div class="aoc-ing-label">🥗 Saladas</div>
-          <div class="aoc-ing-items">${item.salad.map(s => `<span class="aoc-ing-chip">${s}</span>`).join('')}</div>
-        </div>`);
-      }
-      if (item.guarn && item.guarn.length) {
-        groups.push(`<div class="aoc-ingredient-group">
-          <div class="aoc-ing-label">🍟 Guarnições</div>
-          <div class="aoc-ing-items">${item.guarn.map(g => `<span class="aoc-ing-chip">${g}</span>`).join('')}</div>
-        </div>`);
-      }
-      if (item.obs) {
-        groups.push(`<div class="aoc-obs-box"><strong>Observações:</strong> ${item.obs}</div>`);
-      }
-      return groups.join('');
+      const g = [];
+      if (item.meats?.length) g.push(`<div class="aoc-ingredient-group"><div class="aoc-ing-label">🥩 Carnes</div><div class="aoc-ing-items">${item.meats.map(m=>`<span class="aoc-ing-chip">${m}</span>`).join('')}</div></div>`);
+      if (item.acomp?.length) g.push(`<div class="aoc-ingredient-group"><div class="aoc-ing-label">🍚 Acompanhamentos</div><div class="aoc-ing-items">${item.acomp.map(a=>`<span class="aoc-ing-chip">${a}</span>`).join('')}</div></div>`);
+      if (item.salad?.length) g.push(`<div class="aoc-ingredient-group"><div class="aoc-ing-label">🥗 Saladas</div><div class="aoc-ing-items">${item.salad.map(s=>`<span class="aoc-ing-chip">${s}</span>`).join('')}</div></div>`);
+      if (item.guarn?.length) g.push(`<div class="aoc-ingredient-group"><div class="aoc-ing-label">🍟 Guarnições</div><div class="aoc-ing-items">${item.guarn.map(x=>`<span class="aoc-ing-chip">${x}</span>`).join('')}</div></div>`);
+      if (item.obs) g.push(`<div class="aoc-obs-box"><strong>Observações:</strong> ${item.obs}</div>`);
+      return g.join('');
     }
-
     return `<div class="admin-order-card ${expanded?'expanded':''}" data-order-id="${o.id}">
       <div class="aoc-header" onclick="toggleAdminOrder(${o.id})">
         <div class="aoc-head-left">
           <div class="aoc-id">${code}</div>
-          <div class="aoc-meta">
-            <strong>${addr.name || client?.name || 'Cliente'}</strong> • ${new Date(o.createdAt).toLocaleString('pt-BR')}
-          </div>
+          <div class="aoc-meta"><strong>${addr.name || client?.name || 'Cliente'}</strong> • ${new Date(o.createdAt).toLocaleString('pt-BR')}</div>
         </div>
         <div class="aoc-head-right">
-          <div class="aoc-total">
-            <small>Total</small>
-            <strong>${fmt(o.total)}</strong>
-          </div>
+          <div class="aoc-total"><small>Total</small><strong>${fmt(o.total)}</strong></div>
           <span class="badge ${o.status}">${statusLabels[o.status]}</span>
           <div class="aoc-toggle">▾</div>
         </div>
       </div>
-
       <div class="aoc-body">
         <div class="aoc-section">
           <div class="aoc-section-title">👤 Cliente e entrega</div>
           <div class="aoc-info-grid">
-            <div class="aoc-info-item">
-              <strong>Cliente</strong>
-              <span>${addr.name || client?.name || '-'}</span>
-            </div>
-            <div class="aoc-info-item">
-              <strong>Telefone</strong>
-              <span>${addr.phone || client?.phone || '-'}</span>
-            </div>
-            <div class="aoc-info-item">
-              <strong>Endereço</strong>
-              <span>${addr.street || '-'}, ${addr.number || '-'}${addr.complement ? ' - '+addr.complement : ''}</span>
-            </div>
-            <div class="aoc-info-item">
-              <strong>Bairro / Cidade</strong>
-              <span>${addr.district || '-'} - ${addr.city || '-'}${addr.state ? '/'+addr.state : ''}</span>
-            </div>
-            ${addr.reference ? `<div class="aoc-info-item" style="grid-column:1/-1">
-              <strong>Referência</strong>
-              <span>${addr.reference}</span>
-            </div>` : ''}
+            <div class="aoc-info-item"><strong>Cliente</strong><span>${addr.name || client?.name || '-'}</span></div>
+            <div class="aoc-info-item"><strong>Telefone</strong><span>${addr.phone || client?.phone || '-'}</span></div>
+            <div class="aoc-info-item"><strong>Endereço</strong><span>${addr.street || '-'}, ${addr.number || '-'}${addr.complement ? ' - '+addr.complement : ''}</span></div>
+            <div class="aoc-info-item"><strong>Bairro / Cidade</strong><span>${addr.district || '-'} - ${addr.city || '-'}${addr.state ? '/'+addr.state : ''}</span></div>
+            ${addr.reference ? `<div class="aoc-info-item" style="grid-column:1/-1"><strong>Referência</strong><span>${addr.reference}</span></div>` : ''}
           </div>
         </div>
-
         <div class="aoc-section">
           <div class="aoc-section-title">🍱 Marmitas e ingredientes</div>
           ${o.items.map(i => `
@@ -3745,24 +3904,20 @@ function renderAdminOrdersList(filter) {
                 <strong>${i.qty}x ${i.name}${i.size ? ' ('+i.size+')' : ''}</strong>
                 <span class="aoc-marmita-price">${fmt(i.price * i.qty)}</span>
               </div>
-              ${renderIngredientGroups(i)}
+              ${renderIngGroups(i)}
               ${!i.custom && i.desc ? `<div style="font-size:12px;color:var(--text-light);margin-top:6px">${i.desc}</div>` : ''}
             </div>
           `).join('')}
         </div>
-
         <div class="aoc-section">
           <div class="aoc-section-title">💰 Pagamento</div>
           <div class="aoc-payment-box">
             <div class="aoc-pay-row"><span>Subtotal</span><span>${fmt(o.subtotal)}</span></div>
             <div class="aoc-pay-row"><span>Taxa de entrega</span><span>${o.deliveryFee === 0 ? 'Grátis' : fmt(o.deliveryFee)}</span></div>
             <div class="aoc-pay-row total"><span>Total</span><span>${fmt(o.total)}</span></div>
-            <div class="aoc-pay-method">
-              💳 ${payLabels[o.payment] || o.payment}${o.troco ? ` — Troco para ${fmt(o.troco)}` : ''}
-            </div>
+            <div class="aoc-pay-method">💳 ${payLabels[o.payment] || o.payment}${o.troco ? ` — Troco para ${fmt(o.troco)}` : ''}</div>
           </div>
         </div>
-
         <div class="aoc-section">
           <div class="aoc-section-title">⚡ Ações</div>
           <div class="btn-row">
@@ -3783,72 +3938,62 @@ function toggleAdminOrder(orderId) {
   const card = document.querySelector(`.admin-order-card[data-order-id="${orderId}"]`);
   if (!card) return;
   const isExpanded = card.classList.contains('expanded');
-  if (isExpanded) {
-    card.classList.remove('expanded');
-    _expandedOrders.delete(orderId);
-  } else {
-    card.classList.add('expanded');
-    _expandedOrders.add(orderId);
-  }
+  if (isExpanded) { card.classList.remove('expanded'); _expandedOrders.delete(orderId); }
+  else { card.classList.add('expanded'); _expandedOrders.add(orderId); }
 }
 
-function updateOrderStatus(orderId, status) {
-  const db = DB.get();
-  const o = db.orders.find(x=>x.id===orderId);
+async function updateOrderStatus(orderId, status) {
+  const o = DB.getOrders().find(x=>String(x.id)===String(orderId));
   if (!o) return;
   o.status = status;
   if (!o.statusHistory) o.statusHistory = [];
   o.statusHistory.push({status, at:Date.now()});
-  DB.set(db);
-  toast('Status atualizado!','success');
-  if (currentAdminView==='orders') renderAdminOrdersList(adminOrderFilter);
-  if (currentAdminView==='kitchen') renderKitchen();
-  if (currentAdminView==='dashboard') renderAdminDashboard();
+  try {
+    await DB.saveOrder(o);
+    toast('Status atualizado!','success');
+  } catch (e) { toast('Erro ao atualizar','error'); }
 }
 
-function cancelOrder(orderId) {
+async function cancelOrder(orderId) {
   const reason = prompt('Motivo do cancelamento:');
   if (!reason) return;
-  const db = DB.get();
-  const o = db.orders.find(x=>x.id===orderId);
+  const o = DB.getOrders().find(x=>String(x.id)===String(orderId));
   if (!o) return;
   o.status = 'cancelled';
   o.cancelReason = reason;
   if (!o.statusHistory) o.statusHistory = [];
   o.statusHistory.push({status:'cancelled', at:Date.now(), reason});
-  DB.set(db);
-  toast('Pedido cancelado','info');
-  renderAdminOrdersList(adminOrderFilter);
+  try {
+    await DB.saveOrder(o);
+    toast('Pedido cancelado','info');
+  } catch (e) { toast('Erro','error'); }
 }
 
 /* =========================================================
-   IMPRESSÃO — CORRIGIDA (sem overlay travado, botão voltar OK)
+   IMPRESSÃO — CORRIGIDA
 ========================================================= */
 function printOrder(orderId) {
-  const db = DB.get();
-  const o = db.orders.find(x=>x.id===orderId);
+  const o = DB.getOrders().find(x=>String(x.id)===String(orderId));
   if (!o) return toast('Pedido não encontrado','error');
-  const client = db.users.find(u=>u.id===o.userId);
+  const client = DB.getUsers().find(u=>String(u.id)===String(o.userId));
   const code = o.displayId || ('#'+String(o.id).slice(-5));
   const addr = o.address || {};
   const payLabels = {pix:'PIX', dinheiro:'Dinheiro', credito:'Crédito', debito:'Débito'};
-
-  // Monta todo o HTML do comprovante
   const itemsHTML = o.items.map(i => {
-    const linhas = [];
-    linhas.push(`<div class="pr-row"><strong>${i.qty}x ${i.name}${i.size ? ' ('+i.size+')' : ''}</strong><span>${fmt(i.price*i.qty)}</span></div>`);
+    const l = [];
+    l.push(`<div class="pr-row"><strong>${i.qty}x ${i.name}${i.size ? ' ('+i.size+')' : ''}</strong><span>${fmt(i.price*i.qty)}</span></div>`);
     if (i.custom) {
-      if (i.meats?.length) linhas.push(`<div>  🥩 Carnes: ${i.meats.join(', ')}</div>`);
-      if (i.acomp?.length) linhas.push(`<div>  🍚 Acomp: ${i.acomp.join(', ')}</div>`);
-      if (i.salad?.length) linhas.push(`<div>  🥗 Saladas: ${i.salad.join(', ')}</div>`);
-      if (i.guarn?.length) linhas.push(`<div>  🍟 Guarn: ${i.guarn.join(', ')}</div>`);
-      if (i.obs) linhas.push(`<div class="pr-obs">📝 OBS: ${i.obs}</div>`);
+      if (i.meats?.length) l.push(`<div>  🥩 Carnes: ${i.meats.join(', ')}</div>`);
+      if (i.acomp?.length) l.push(`<div>  🍚 Acomp: ${i.acomp.join(', ')}</div>`);
+      if (i.salad?.length) l.push(`<div>  🥗 Saladas: ${i.salad.join(', ')}</div>`);
+      if (i.guarn?.length) l.push(`<div>  🍟 Guarn: ${i.guarn.join(', ')}</div>`);
+      if (i.obs) l.push(`<div class="pr-obs">📝 OBS: ${i.obs}</div>`);
     }
-    return linhas.join('');
+    return l.join('');
   }).join('<hr>');
-
+  const cfg = DB.getConfig();
   const html = `
-    <h2>🍱 ${db.config.brandName||'MarmitaXpress'}</h2>
+    <h2>🍱 ${cfg.brandName||'MarmitaXpress'}</h2>
     <hr>
     <div class="pr-row"><strong>PEDIDO ${code}</strong><span>${new Date(o.createdAt).toLocaleString('pt-BR')}</span></div>
     <div class="pr-row"><span>Status:</span><span>${o.status.toUpperCase()}</span></div>
@@ -3868,43 +4013,21 @@ function printOrder(orderId) {
     <hr>
     <div><strong>Pagamento:</strong> ${payLabels[o.payment] || o.payment}${o.troco ? ` (troco para ${fmt(o.troco)})` : ''}</div>
   `;
-
-  // Coloca no container de impressão e chama window.print()
   const printArea = $('printArea');
   printArea.innerHTML = html;
-
-  // Garante que o overlay de modal esteja fechado antes
   closeModal();
-
-  // Usa um pequeno timeout para garantir que o DOM foi atualizado
-  setTimeout(() => {
-    try {
-      window.print();
-    } catch (e) {
-      console.error('Erro ao imprimir:', e);
-      toast('Erro ao abrir a impressão. Verifique as permissões do navegador.', 'error');
-    }
-  }, 100);
-
-  // Após a impressão, limpa o container (o navegador já fechou o diálogo)
-  // O evento 'afterprint' é suportado nos principais navegadores
-  const cleanup = () => {
-    printArea.innerHTML = '';
-    window.removeEventListener('afterprint', cleanup);
-  };
+  setTimeout(() => { try { window.print(); } catch(e) { toast('Erro ao abrir impressão','error'); } }, 100);
+  const cleanup = () => { printArea.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
   window.addEventListener('afterprint', cleanup);
-  // Fallback para navegadores que não disparam afterprint
   setTimeout(() => { printArea.innerHTML = ''; }, 5000);
 }
 
 /* =========================================================
-   COZINHA — VISUAL PROFISSIONAL
+   COZINHA
 ========================================================= */
 function renderKitchen() {
-  const db = DB.get();
-  const active = db.orders.filter(o=>['received','confirmed','preparing','ready'].includes(o.status));
+  const active = DB.getOrders().filter(o=>['received','confirmed','preparing','ready'].includes(o.status));
   const statusLabels = {received:'Recebido', confirmed:'Confirmado', preparing:'Preparando', ready:'Pronto'};
-
   $('adminMain').innerHTML = `
     <h2>👨‍🍳 Cozinha — Pedidos ativos</h2>
     ${active.length===0?'<div class="empty"><div class="ei">🍳</div><h3>Sem pedidos na cozinha</h3><p>Novos pedidos aparecerão aqui</p></div>':
@@ -3917,12 +4040,8 @@ function renderKitchen() {
         const allSalad = o.items.flatMap(i => i.salad || []);
         const allGuarn = o.items.flatMap(i => i.guarn || []);
         const allObs = o.items.filter(i => i.obs).map(i => i.obs);
-
         return `<div class="kitchen-card">
-          <h4>
-            <span>${code}</span>
-            <span class="badge ${o.status}">${statusLabels[o.status]}</span>
-          </h4>
+          <h4><span>${code}</span><span class="badge ${o.status}">${statusLabels[o.status]}</span></h4>
           <div class="kitchen-detail"><strong>⏰ Horário:</strong> ${new Date(o.createdAt).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}</div>
           <div class="kitchen-detail"><strong>👤 Cliente:</strong> ${addr.name || 'Cliente'}</div>
           <div class="kitchen-detail"><strong>🍱 Itens:</strong> ${o.items.map(i=>`${i.qty}x ${i.name}`).join(' + ')}</div>
@@ -3943,23 +4062,21 @@ function renderKitchen() {
     </div>`}
   `;
 }
+
 /* =========================================================
    CARDÁPIO — PRODUTOS COM FOTOGRAFIA
 ========================================================= */
 function renderAdminProducts() {
-  const db = DB.get();
   const cats = {marmitas:'Marmitas',carnes:'Carnes',acompanhamentos:'Acompanhamentos',saladas:'Saladas',guarnicoes:'Guarnições',refrigerantes2l:'Refrigerantes 2L',refrigerantes250:'Refrigerantes 250ml'};
   let filter = window._adminProdFilter || 'all';
-  let prods = db.products;
+  let prods = DB.getProducts();
   if (filter!=='all') prods = prods.filter(p=>p.category===filter);
   $('adminMain').innerHTML = `
     <h2>Gerenciamento do cardápio</h2>
-    <div style="margin-bottom:14px">
-      <button class="btn-sm primary" onclick="openNewProduct()">+ Novo produto</button>
-    </div>
+    <div style="margin-bottom:14px"><button class="btn-sm primary" onclick="openNewProduct()">+ Novo produto</button></div>
     <div class="filter-tabs">
-      <button class="${filter==='all'?'active':''}" onclick="window._adminProdFilter='all';renderAdminProducts()">Todos (${db.products.length})</button>
-      ${Object.entries(cats).map(([k,n])=>`<button class="${filter===k?'active':''}" onclick="window._adminProdFilter='${k}';renderAdminProducts()">${n} (${db.products.filter(p=>p.category===k).length})</button>`).join('')}
+      <button class="${filter==='all'?'active':''}" onclick="window._adminProdFilter='all';renderAdminProducts()">Todos (${DB.getProducts().length})</button>
+      ${Object.entries(cats).map(([k,n])=>`<button class="${filter===k?'active':''}" onclick="window._adminProdFilter='${k}';renderAdminProducts()">${n} (${DB.getProducts().filter(p=>p.category===k).length})</button>`).join('')}
     </div>
     <div class="table-wrap">
       <table>
@@ -3989,25 +4106,18 @@ function renderAdminProducts() {
   `;
 }
 
-function toggleProductActive(id) {
-  const db = DB.get();
-  const p = db.products.find(x=>x.id===id);
+async function toggleProductActive(id) {
+  const p = DB.getProducts().find(x=>String(x.id)===String(id));
   if (!p) return;
   p.active = !p.active;
-  DB.set(db);
-  toast(`${p.name} ${p.active?'ativado':'desativado'}`, p.active?'success':'info');
+  try { await DB.saveProduct(p); toast(`${p.name} ${p.active?'ativado':'desativado'}`, p.active?'success':'info'); } catch(e){ toast('Erro','error'); }
 }
 
-function deleteProduct(id) {
+async function deleteProduct(id) {
   if (!confirm('Excluir este produto?')) return;
-  const db = DB.get();
-  db.products = db.products.filter(x=>x.id!==id);
-  DB.set(db);
-  renderAdminProducts();
-  toast('Produto excluído','info');
+  try { await DB.deleteProduct(id); renderAdminProducts(); toast('Produto excluído','info'); } catch(e){ toast('Erro','error'); }
 }
 
-/* Comprime imagem para caber no localStorage */
 function compressProductImage(file, callback) {
   if (!file) return;
   const reader = new FileReader();
@@ -4033,12 +4143,10 @@ function previewImage(input, previewId, hiddenId) {
   if (input.files && input.files[0]) {
     compressProductImage(input.files[0], function(data) {
       document.getElementById(hiddenId).value = data;
-      const prev = document.getElementById(previewId);
-      prev.innerHTML = `<img src="${data}" style="width:100%;height:100%;object-fit:cover">`;
+      document.getElementById(previewId).innerHTML = `<img src="${data}" style="width:100%;height:100%;object-fit:cover">`;
     });
   }
 }
-
 function clearImage(previewId, hiddenId) {
   document.getElementById(hiddenId).value = '';
   document.getElementById(previewId).innerHTML = '🍽️';
@@ -4082,7 +4190,7 @@ function openNewProduct() {
   `);
 }
 
-function saveNewProduct() {
+async function saveNewProduct() {
   const name = $('npName').value.trim();
   const desc = $('npDesc').value.trim();
   const cat = $('npCat').value;
@@ -4091,17 +4199,16 @@ function saveNewProduct() {
   const emoji = $('npEmoji').value.trim()||'🍽️';
   const image = $('npImageData').value;
   if (!name) return toast('Digite o nome','error');
-  const db = DB.get();
-  db.products.push({id:genId(), name, desc, category:cat, price, emoji, image, active:true, stock});
-  DB.set(db);
-  closeModal();
-  renderAdminProducts();
-  toast('Produto criado!','success');
+  try {
+    await DB.saveProduct({id:genId(), name, desc, category:cat, price, emoji, image, active:true, stock});
+    closeModal();
+    renderAdminProducts();
+    toast('Produto criado!','success');
+  } catch (e) { toast('Erro ao criar produto','error'); }
 }
 
 function editProduct(id) {
-  const db = DB.get();
-  const p = db.products.find(x=>x.id===id);
+  const p = DB.getProducts().find(x=>String(x.id)===String(id));
   if (!p) return;
   openModal(`
     <div class="modal-header"><h3>Editar ${p.name}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
@@ -4110,8 +4217,7 @@ function editProduct(id) {
       <div class="field"><label>Descrição</label><input id="epDesc" value="${p.desc||''}"></div>
       ${p.customizable
         ? `<div class="field"><label>Preço (R$)</label><input value="${p.price}" disabled style="opacity:0.6"><small style="font-size:10px;color:var(--text-light)">Altere na aba "Preços"</small></div>`
-        : `<div class="field"><label>Preço (R$)</label><input type="number" id="epPrice" step="0.01" value="${p.price}"></div>`
-      }
+        : `<div class="field"><label>Preço (R$)</label><input type="number" id="epPrice" step="0.01" value="${p.price}"></div>`}
       <div class="field"><label>Estoque</label><input type="number" id="epStock" value="${p.stock !== undefined ? p.stock : 0}"></div>
       <div class="field"><label>Emoji</label><input id="epEmoji" value="${p.emoji||'🍽️'}" maxlength="4"></div>
       <div class="field">
@@ -4134,9 +4240,8 @@ function editProduct(id) {
   `);
 }
 
-function saveEditProduct(id) {
-  const db = DB.get();
-  const p = db.products.find(x=>x.id===id);
+async function saveEditProduct(id) {
+  const p = DB.getProducts().find(x=>String(x.id)===String(id));
   if (!p) return;
   p.name = $('epName').value.trim() || p.name;
   p.desc = $('epDesc').value.trim();
@@ -4144,128 +4249,68 @@ function saveEditProduct(id) {
   p.stock = parseInt($('epStock').value)||0;
   p.emoji = $('epEmoji').value.trim()||'🍽️';
   p.image = $('epImageData').value;
-  DB.set(db);
-  closeModal();
-  renderAdminProducts();
-  toast('Produto atualizado!','success');
+  try {
+    await DB.saveProduct(p);
+    closeModal();
+    renderAdminProducts();
+    toast('Produto atualizado!','success');
+  } catch(e) { toast('Erro','error'); }
 }
 
 /* =========================================================
-   PREÇOS
+   PREÇOS / ESTOQUE / CLIENTES / ENTREGADORES
 ========================================================= */
 function renderAdminPrices() {
-  const db = DB.get();
-  const marmitas = db.products.filter(p=>p.customizable);
-  const refris2L = db.products.filter(p=>p.category==='refrigerantes2l');
-  const refris250 = db.products.filter(p=>p.category==='refrigerantes250');
+  const marmitas = DB.getProducts().filter(p=>p.customizable);
+  const refris2L = DB.getProducts().filter(p=>p.category==='refrigerantes2l');
+  const refris250 = DB.getProducts().filter(p=>p.category==='refrigerantes250');
   $('adminMain').innerHTML = `
     <h2>Gerenciamento de preços</h2>
     <h3 style="font-size:15px;color:var(--secondary);margin:16px 0 10px">🍱 Marmitas</h3>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Tamanho</th><th>Preço atual</th><th>Novo preço</th><th></th></tr></thead>
-        <tbody>
-          ${marmitas.map(m=>`<tr>
-            <td><strong>Marmitex ${m.size}</strong> (até ${m.maxMeats} carnes)</td>
-            <td>${fmt(m.price)}</td>
-            <td><input type="number" step="0.01" value="${m.price}" id="price_${m.id}" style="padding:8px;border:1.5px solid var(--border);border-radius:8px;width:100px"></td>
-            <td><button class="btn-sm primary" onclick="savePrice(${m.id})">Salvar</button></td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
+    <div class="table-wrap"><table><thead><tr><th>Tamanho</th><th>Preço atual</th><th>Novo preço</th><th></th></tr></thead><tbody>
+      ${marmitas.map(m=>`<tr><td><strong>Marmitex ${m.size}</strong> (até ${m.maxMeats} carnes)</td><td>${fmt(m.price)}</td><td><input type="number" step="0.01" value="${m.price}" id="price_${m.id}" style="padding:8px;border:1.5px solid var(--border);border-radius:8px;width:100px"></td><td><button class="btn-sm primary" onclick="savePrice(${m.id})">Salvar</button></td></tr>`).join('')}
+    </tbody></table></div>
     <h3 style="font-size:15px;color:var(--secondary);margin:20px 0 10px">🥤 Refrigerantes 2L</h3>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Produto</th><th>Preço</th><th>Novo preço</th><th></th></tr></thead>
-        <tbody>
-          ${refris2L.map(p=>`<tr>
-            <td>${p.name}</td>
-            <td>${fmt(p.price)}</td>
-            <td><input type="number" step="0.01" value="${p.price}" id="price_${p.id}" style="padding:8px;border:1.5px solid var(--border);border-radius:8px;width:100px"></td>
-            <td><button class="btn-sm primary" onclick="savePrice(${p.id})">Salvar</button></td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
+    <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Preço</th><th>Novo preço</th><th></th></tr></thead><tbody>
+      ${refris2L.map(p=>`<tr><td>${p.name}</td><td>${fmt(p.price)}</td><td><input type="number" step="0.01" value="${p.price}" id="price_${p.id}" style="padding:8px;border:1.5px solid var(--border);border-radius:8px;width:100px"></td><td><button class="btn-sm primary" onclick="savePrice(${p.id})">Salvar</button></td></tr>`).join('')}
+    </tbody></table></div>
     <h3 style="font-size:15px;color:var(--secondary);margin:20px 0 10px">🥤 Refrigerantes 250ml</h3>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Produto</th><th>Preço</th><th>Novo preço</th><th></th></tr></thead>
-        <tbody>
-          ${refris250.map(p=>`<tr>
-            <td>${p.name}</td>
-            <td>${fmt(p.price)}</td>
-            <td><input type="number" step="0.01" value="${p.price}" id="price_${p.id}" style="padding:8px;border:1.5px solid var(--border);border-radius:8px;width:100px"></td>
-            <td><button class="btn-sm primary" onclick="savePrice(${p.id})">Salvar</button></td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
+    <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Preço</th><th>Novo preço</th><th></th></tr></thead><tbody>
+      ${refris250.map(p=>`<tr><td>${p.name}</td><td>${fmt(p.price)}</td><td><input type="number" step="0.01" value="${p.price}" id="price_${p.id}" style="padding:8px;border:1.5px solid var(--border);border-radius:8px;width:100px"></td><td><button class="btn-sm primary" onclick="savePrice(${p.id})">Salvar</button></td></tr>`).join('')}
+    </tbody></table></div>
   `;
 }
-
-function savePrice(id) {
-  const db = DB.get();
-  const p = db.products.find(x=>x.id===id);
+async function savePrice(id) {
+  const p = DB.getProducts().find(x=>String(x.id)===String(id));
   if (!p) return;
   const newPrice = parseFloat($(`price_${id}`).value);
   if (isNaN(newPrice) || newPrice < 0) return toast('Preço inválido','error');
   p.price = newPrice;
-  DB.set(db);
-  toast('Preço atualizado!','success');
-  renderAdminPrices();
+  try { await DB.saveProduct(p); toast('Preço atualizado!','success'); renderAdminPrices(); } catch(e){ toast('Erro','error'); }
 }
 
-/* =========================================================
-   ESTOQUE
-========================================================= */
 function renderAdminStock() {
-  const db = DB.get();
   $('adminMain').innerHTML = `
     <h2>Controle de estoque</h2>
     <button class="btn-sm primary" onclick="openNewStock()" style="margin-bottom:14px">+ Novo item</button>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Item</th><th>Quantidade</th><th>Mínimo</th><th>Status</th><th>Ações</th></tr></thead>
-        <tbody>
-          ${db.stock.map(s=>{
-            const low = s.qty <= s.min;
-            return `<tr>
-              <td><strong>${s.name}</strong></td>
-              <td>${s.qty} ${s.unit}</td>
-              <td>${s.min} ${s.unit}</td>
-              <td><span class="badge ${low?'cancelled':'delivered'}">${low?'⚠️ Baixo':'✓ OK'}</span></td>
-              <td>
-                <button class="btn-sm ghost" onclick="adjustStock(${s.id},1)">+</button>
-                <button class="btn-sm ghost" onclick="adjustStock(${s.id},-1)">−</button>
-                <button class="btn-sm danger" onclick="deleteStock(${s.id})">🗑️</button>
-              </td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table>
-    </div>
+    <div class="table-wrap"><table><thead><tr><th>Item</th><th>Quantidade</th><th>Mínimo</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+      ${DB.getStock().map(s=>{
+        const low = s.qty <= s.min;
+        return `<tr><td><strong>${s.name}</strong></td><td>${s.qty} ${s.unit}</td><td>${s.min} ${s.unit}</td><td><span class="badge ${low?'cancelled':'delivered'}">${low?'⚠️ Baixo':'✓ OK'}</span></td><td><button class="btn-sm ghost" onclick="adjustStock(${s.id},1)">+</button><button class="btn-sm ghost" onclick="adjustStock(${s.id},-1)">−</button><button class="btn-sm danger" onclick="deleteStock(${s.id})">🗑️</button></td></tr>`;
+      }).join('')}
+    </tbody></table></div>
   `;
 }
-
-function adjustStock(id, d) {
-  const db = DB.get();
-  const s = db.stock.find(x=>x.id===id);
+async function adjustStock(id, d) {
+  const s = DB.getStock().find(x=>String(x.id)===String(id));
   if (!s) return;
   s.qty = Math.max(0, s.qty + d);
-  DB.set(db);
-  renderAdminStock();
+  try { await DB.saveStock(s); renderAdminStock(); } catch(e){}
 }
-
-function deleteStock(id) {
+async function deleteStock(id) {
   if (!confirm('Excluir item?')) return;
-  const db = DB.get();
-  db.stock = db.stock.filter(x=>x.id!==id);
-  DB.set(db);
-  renderAdminStock();
+  try { await DB.deleteStock(id); renderAdminStock(); } catch(e){}
 }
-
 function openNewStock() {
   openModal(`
     <div class="modal-header"><h3>Novo item de estoque</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
@@ -4281,92 +4326,49 @@ function openNewStock() {
     </div>
   `);
 }
-
-function saveNewStock() {
+async function saveNewStock() {
   const name = $('nsName').value.trim();
   if (!name) return toast('Digite o nome','error');
-  const db = DB.get();
-  db.stock.push({id: genId(), name, qty: parseFloat($('nsQty').value)||0, min: parseFloat($('nsMin').value)||1, unit: $('nsUnit').value.trim()||'un'});
-  DB.set(db);
-  closeModal();
-  renderAdminStock();
-  toast('Item criado!','success');
+  try {
+    await DB.saveStock({id: genId(), name, qty: parseFloat($('nsQty').value)||0, min: parseFloat($('nsMin').value)||1, unit: $('nsUnit').value.trim()||'un'});
+    closeModal(); renderAdminStock(); toast('Item criado!','success');
+  } catch(e){ toast('Erro','error'); }
 }
 
-/* =========================================================
-   CLIENTES
-========================================================= */
 function renderAdminClients() {
-  const db = DB.get();
-  const clients = db.users.filter(u=>u.role!=='admin');
+  const clients = DB.getUsers().filter(u=>u.role!=='admin');
   $('adminMain').innerHTML = `
     <h2>Clientes (${clients.length})</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Pedidos</th><th>Total gasto</th><th>Último pedido</th></tr></thead>
-        <tbody>
-          ${clients.length?clients.map(c=>{
-            const orders = db.orders.filter(o=>o.userId===c.id && o.status!=='cancelled');
-            const total = orders.reduce((s,o)=>s+o.total,0);
-            const last = orders.length ? new Date(Math.max(...orders.map(o=>o.createdAt))).toLocaleDateString('pt-BR') : '-';
-            return `<tr>
-              <td><strong>${c.name}</strong></td>
-              <td>${c.email}</td>
-              <td>${c.phone||'-'}</td>
-              <td>${orders.length}</td>
-              <td><strong style="color:var(--primary)">${fmt(total)}</strong></td>
-              <td>${last}</td>
-            </tr>`;
-          }).join(''):'<tr><td colspan="6" style="text-align:center;color:#999">Nenhum cliente</td></tr>'}
-        </tbody>
-      </table>
-    </div>
+    <div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Pedidos</th><th>Total gasto</th><th>Último pedido</th></tr></thead><tbody>
+      ${clients.length?clients.map(c=>{
+        const orders = DB.getOrders().filter(o=>String(o.userId)===String(c.id) && o.status!=='cancelled');
+        const total = orders.reduce((s,o)=>s+o.total,0);
+        const last = orders.length ? new Date(Math.max(...orders.map(o=>o.createdAt))).toLocaleDateString('pt-BR') : '-';
+        return `<tr><td><strong>${c.name}</strong></td><td>${c.email}</td><td>${c.phone||'-'}</td><td>${orders.length}</td><td><strong style="color:var(--primary)">${fmt(total)}</strong></td><td>${last}</td></tr>`;
+      }).join(''):'<tr><td colspan="6" style="text-align:center;color:#999">Nenhum cliente</td></tr>'}
+    </tbody></table></div>
   `;
 }
 
-/* =========================================================
-   ENTREGADORES
-========================================================= */
 function renderAdminDrivers() {
-  const db = DB.get();
   $('adminMain').innerHTML = `
     <h2>Entregadores</h2>
     <button class="btn-sm primary" onclick="openNewDriver()" style="margin-bottom:14px">+ Novo entregador</button>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Nome</th><th>Telefone</th><th>Placa</th><th>Status</th><th>Ações</th></tr></thead>
-        <tbody>
-          ${db.drivers.map(d=>`
-            <tr>
-              <td><strong>${d.name}</strong></td>
-              <td>${d.phone}</td>
-              <td>${d.plate||'-'}</td>
-              <td><label class="switch"><input type="checkbox" ${d.active?'checked':''} onchange="toggleDriver(${d.id})"><span class="slider"></span></label></td>
-              <td><button class="btn-sm danger" onclick="deleteDriver(${d.id})">🗑️</button></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
+    <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Placa</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+      ${DB.getDrivers().map(d=>`<tr><td><strong>${d.name}</strong></td><td>${d.phone}</td><td>${d.plate||'-'}</td><td><label class="switch"><input type="checkbox" ${d.active?'checked':''} onchange="toggleDriver(${d.id})"><span class="slider"></span></label></td><td><button class="btn-sm danger" onclick="deleteDriver(${d.id})">🗑️</button></td></tr>`).join('')}
+    </tbody></table></div>
   `;
 }
-
-function toggleDriver(id) {
-  const db = DB.get();
-  const d = db.drivers.find(x=>x.id===id);
+async function toggleDriver(id) {
+  const d = DB.getDrivers().find(x=>String(x.id)===String(id));
   if (!d) return;
   d.active = !d.active;
-  DB.set(db);
+  try { await DB.saveDriver(d); } catch(e){}
 }
-
-function deleteDriver(id) {
+async function deleteDriver(id) {
   if (!confirm('Excluir entregador?')) return;
-  const db = DB.get();
-  db.drivers = db.drivers.filter(x=>x.id!==id);
-  DB.set(db);
-  renderAdminDrivers();
+  try { await DB.deleteDriver(id); renderAdminDrivers(); } catch(e){}
 }
-
 function openNewDriver() {
   openModal(`
     <div class="modal-header"><h3>Novo entregador</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
@@ -4381,25 +4383,22 @@ function openNewDriver() {
     </div>
   `);
 }
-
-function saveNewDriver() {
+async function saveNewDriver() {
   const name = $('ndName').value.trim();
   if (!name) return toast('Digite o nome','error');
-  const db = DB.get();
-  db.drivers.push({id: genId(), name, phone: $('ndPhone').value.trim(), plate: $('ndPlate').value.trim(), active: true});
-  DB.set(db);
-  closeModal();
-  renderAdminDrivers();
-  toast('Entregador cadastrado!','success');
+  try {
+    await DB.saveDriver({id: genId(), name, phone: $('ndPhone').value.trim(), plate: $('ndPlate').value.trim(), active: true});
+    closeModal(); renderAdminDrivers(); toast('Entregador cadastrado!','success');
+  } catch(e){ toast('Erro','error'); }
 }
 
 /* =========================================================
-   FINANCEIRO
+   FINANCEIRO / RELATÓRIOS
 ========================================================= */
 function renderAdminFinance() {
-  const db = DB.get();
-  const income = db.finance.filter(f=>f.type==='income').reduce((s,f)=>s+f.value,0);
-  const expenses = db.finance.filter(f=>f.type==='expense').reduce((s,f)=>s+f.value,0);
+  const finance = DB.getFinance();
+  const income = finance.filter(f=>f.type==='income').reduce((s,f)=>s+f.value,0);
+  const expenses = finance.filter(f=>f.type==='expense').reduce((s,f)=>s+f.value,0);
   const profit = income - expenses;
   $('adminMain').innerHTML = `
     <h2>Financeiro</h2>
@@ -4412,24 +4411,11 @@ function renderAdminFinance() {
       <button class="btn-sm primary" onclick="openNewFinance('expense')">+ Nova despesa</button>
       <button class="btn-sm success" onclick="openNewFinance('income')">+ Nova entrada</button>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th></tr></thead>
-        <tbody>
-          ${db.finance.length ? db.finance.slice().reverse().slice(0,100).map(f=>`
-            <tr>
-              <td>${new Date(f.at).toLocaleDateString('pt-BR')}</td>
-              <td>${f.desc}</td>
-              <td><span class="badge ${f.type==='income'?'delivered':'cancelled'}">${f.type==='income'?'Entrada':'Saída'}</span></td>
-              <td style="color:${f.type==='income'?'var(--success)':'var(--danger)'};font-weight:700">${f.type==='income'?'+':'-'} ${fmt(f.value)}</td>
-            </tr>
-          `).join('') : '<tr><td colspan="4" style="text-align:center;color:#999">Sem lançamentos</td></tr>'}
-        </tbody>
-      </table>
-    </div>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th></tr></thead><tbody>
+      ${finance.length ? finance.slice().reverse().slice(0,100).map(f=>`<tr><td>${new Date(f.at).toLocaleDateString('pt-BR')}</td><td>${f.desc}</td><td><span class="badge ${f.type==='income'?'delivered':'cancelled'}">${f.type==='income'?'Entrada':'Saída'}</span></td><td style="color:${f.type==='income'?'var(--success)':'var(--danger)'};font-weight:700">${f.type==='income'?'+':'-'} ${fmt(f.value)}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:#999">Sem lançamentos</td></tr>'}
+    </tbody></table></div>
   `;
 }
-
 function openNewFinance(type) {
   openModal(`
     <div class="modal-header"><h3>${type==='income'?'Nova entrada':'Nova despesa'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
@@ -4443,29 +4429,22 @@ function openNewFinance(type) {
     </div>
   `);
 }
-
-function saveNewFinance(type) {
+async function saveNewFinance(type) {
   const desc = $('nfDesc').value.trim();
   const value = parseFloat($('nfValue').value);
   if (!desc || !value || value<=0) return toast('Preencha os dados','error');
-  const db = DB.get();
-  db.finance.push({id:genId(), type, desc, value, at:Date.now()});
-  DB.set(db);
-  closeModal();
-  renderAdminFinance();
-  toast('Lançamento salvo!','success');
+  try {
+    await DB.saveFinance({id:genId(), type, desc, value, at:Date.now()});
+    closeModal(); renderAdminFinance(); toast('Lançamento salvo!','success');
+  } catch(e){ toast('Erro','error'); }
 }
 
-/* =========================================================
-   RELATÓRIOS
-========================================================= */
 function renderAdminReports() {
-  const db = DB.get();
-  const orders = db.orders.filter(o=>o.status!=='cancelled');
+  const orders = DB.getOrders().filter(o=>o.status!=='cancelled');
   const total = orders.reduce((s,o)=>s+o.total,0);
   const catCount = {};
   orders.forEach(o => o.items.forEach(i => {
-    const p = db.products.find(x=>x.id===i.productId);
+    const p = DB.getProducts().find(x=>String(x.id)===String(i.productId));
     const cat = p?.category || 'outros';
     catCount[cat] = (catCount[cat]||0) + i.qty;
   }));
@@ -4481,22 +4460,15 @@ function renderAdminReports() {
       <div class="stat-card yellow"><div class="si">🎯</div><div class="sl">Ticket médio</div><div class="sv">${fmt(orders.length?total/orders.length:0)}</div></div>
     </div>
     <h3 style="font-size:15px;color:var(--secondary);margin:20px 0 10px">Vendas por categoria</h3>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Categoria</th><th>Quantidade vendida</th></tr></thead>
-        <tbody>
-          ${Object.entries(catCount).length?Object.entries(catCount).map(([k,v])=>`<tr><td>${k}</td><td><strong>${v}</strong></td></tr>`).join(''):'<tr><td colspan="2" style="text-align:center;color:#999">Sem vendas</td></tr>'}
-        </tbody>
-      </table>
-    </div>
+    <div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Quantidade vendida</th></tr></thead><tbody>
+      ${Object.entries(catCount).length?Object.entries(catCount).map(([k,v])=>`<tr><td>${k}</td><td><strong>${v}</strong></td></tr>`).join(''):'<tr><td colspan="2" style="text-align:center;color:#999">Sem vendas</td></tr>'}
+    </tbody></table></div>
   `;
 }
-
 function exportCSV() {
-  const db = DB.get();
   let csv = 'Pedido;Data;Cliente;Itens;Total;Status\n';
-  db.orders.forEach(o => {
-    const client = db.users.find(u=>u.id===o.userId);
+  DB.getOrders().forEach(o => {
+    const client = DB.getUsers().find(u=>String(u.id)===String(o.userId));
     const code = o.displayId || ('#'+String(o.id).slice(-5));
     csv += `${code};${new Date(o.createdAt).toLocaleString('pt-BR')};${client?.name||o.address?.name||'-'};${o.items.length};${o.total.toFixed(2)};${o.status}\n`;
   });
@@ -4510,26 +4482,18 @@ function exportCSV() {
 }
 
 /* =========================================================
-   DOCUMENTOS LEGAIS
+   DOCUMENTOS LEGAIS — ADMIN
 ========================================================= */
 function renderAdminLegal() {
-  const db = DB.get();
-  const p = db.legalDocs.privacy;
-  const t = db.legalDocs.terms;
+  const p = DB.getLegal('privacy') || {title:'Política de Privacidade', content:'', published:false, version:0, updatedAt:null, history:[]};
+  const t = DB.getLegal('terms') || {title:'Termos de Uso', content:'', published:false, version:0, updatedAt:null, history:[]};
   $('adminMain').innerHTML = `
     <h2>📄 Documentos e Informações Legais</h2>
-    <p style="font-size:13px;color:var(--text-light);margin-bottom:20px;line-height:1.5">
-      Gerencie o conteúdo exibido aos clientes nas páginas de Política de Privacidade e Termos de Uso.
-      As alterações só chegam ao público após você clicar em <strong>Publicar</strong>.
-    </p>
-
+    <p style="font-size:13px;color:var(--text-light);margin-bottom:20px;line-height:1.5">Gerencie o conteúdo exibido aos clientes nas páginas de Política de Privacidade e Termos de Uso. As alterações só chegam ao público após você clicar em <strong>Publicar</strong>.</p>
     <div class="branding-card">
       <div class="branding-card-header">
         <div class="bch-icon">🔒</div>
-        <div style="flex:1">
-          <h3>Política de Privacidade</h3>
-          <p>Última atualização: ${p.updatedAt ? new Date(p.updatedAt).toLocaleString('pt-BR') : 'Nunca publicada'}</p>
-        </div>
+        <div style="flex:1"><h3>Política de Privacidade</h3><p>Última atualização: ${p.updatedAt ? new Date(p.updatedAt).toLocaleString('pt-BR') : 'Nunca publicada'}</p></div>
         <span class="doc-status-badge ${p.published?'published':'draft'}">${p.published?'Publicada':'Rascunho'}</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
@@ -4537,18 +4501,12 @@ function renderAdminLegal() {
         ${p.content ? `<button class="btn-sm ghost" onclick="previewDocAdmin('privacy')">👁️ Pré-visualizar</button>` : ''}
         ${p.history && p.history.length ? `<button class="btn-sm ghost" onclick="showDocHistory('privacy')">📜 Histórico (${p.history.length})</button>` : ''}
       </div>
-      <div style="font-size:12px;color:var(--text-light);padding:12px;background:#fafafa;border-radius:10px">
-        ${p.content ? `Versão ${p.version} • ${p.content.length} caracteres` : 'Nenhum conteúdo cadastrado ainda.'}
-      </div>
+      <div style="font-size:12px;color:var(--text-light);padding:12px;background:#fafafa;border-radius:10px">${p.content ? `Versão ${p.version} • ${p.content.length} caracteres` : 'Nenhum conteúdo cadastrado ainda.'}</div>
     </div>
-
     <div class="branding-card">
       <div class="branding-card-header">
         <div class="bch-icon">📋</div>
-        <div style="flex:1">
-          <h3>Termos de Uso</h3>
-          <p>Última atualização: ${t.updatedAt ? new Date(t.updatedAt).toLocaleString('pt-BR') : 'Nunca publicada'}</p>
-        </div>
+        <div style="flex:1"><h3>Termos de Uso</h3><p>Última atualização: ${t.updatedAt ? new Date(t.updatedAt).toLocaleString('pt-BR') : 'Nunca publicada'}</p></div>
         <span class="doc-status-badge ${t.published?'published':'draft'}">${t.published?'Publicada':'Rascunho'}</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
@@ -4556,29 +4514,19 @@ function renderAdminLegal() {
         ${t.content ? `<button class="btn-sm ghost" onclick="previewDocAdmin('terms')">👁️ Pré-visualizar</button>` : ''}
         ${t.history && t.history.length ? `<button class="btn-sm ghost" onclick="showDocHistory('terms')">📜 Histórico (${t.history.length})</button>` : ''}
       </div>
-      <div style="font-size:12px;color:var(--text-light);padding:12px;background:#fafafa;border-radius:10px">
-        ${t.content ? `Versão ${t.version} • ${t.content.length} caracteres` : 'Nenhum conteúdo cadastrado ainda.'}
-      </div>
+      <div style="font-size:12px;color:var(--text-light);padding:12px;background:#fafafa;border-radius:10px">${t.content ? `Versão ${t.version} • ${t.content.length} caracteres` : 'Nenhum conteúdo cadastrado ainda.'}</div>
     </div>
   `;
 }
-
 let _docEditorState = { type: null, html: '', original: '' };
-
 function openDocEditor(type) {
-  const db = DB.get();
-  const doc = db.legalDocs[type];
+  const doc = DB.getLegal(type) || {};
   _docEditorState.type = type;
   _docEditorState.html = doc.content || '';
   _docEditorState.original = doc.content || '';
-
   const title = type === 'privacy' ? 'Política de Privacidade' : 'Termos de Uso';
-
   openModal(`
-    <div class="modal-header">
-      <h3>✏️ Editar ${title}</h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-header"><h3>✏️ Editar ${title}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body" style="max-width:800px">
       <div class="doc-editor">
         <div class="doc-editor-toolbar">
@@ -4599,10 +4547,7 @@ function openDocEditor(type) {
         </div>
         <div id="docEditorArea" class="doc-editor-content" contenteditable="true">${_docEditorState.html}</div>
       </div>
-      <div style="margin-top:14px;padding:12px;background:#fafafa;border-radius:10px;font-size:12px;color:var(--text-light);line-height:1.5">
-        💡 <strong>Dica:</strong> o conteúdo será exibido exatamente como você formatar aqui.
-        Publique apenas após revisar. Você pode criar uma nova versão a qualquer momento (o histórico guarda as anteriores).
-      </div>
+      <div style="margin-top:14px;padding:12px;background:#fafafa;border-radius:10px;font-size:12px;color:var(--text-light);line-height:1.5">💡 <strong>Dica:</strong> o conteúdo será exibido exatamente como você formatar aqui. Publique apenas após revisar.</div>
     </div>
     <div class="modal-foot" style="flex-wrap:wrap">
       <button class="btn-reset" onclick="closeModal()">Cancelar</button>
@@ -4611,163 +4556,85 @@ function openDocEditor(type) {
     </div>
   `);
 }
-
-function docCmd(cmd, val) {
-  document.execCommand(cmd, false, val || null);
-  const area = $('docEditorArea');
-  if (area) area.focus();
-}
-
-function docInsertLink() {
-  const url = prompt('URL do link (ex: https://exemplo.com):');
-  if (!url) return;
-  document.execCommand('createLink', false, url);
-}
-
+function docCmd(cmd, val) { document.execCommand(cmd, false, val || null); const area = $('docEditorArea'); if (area) area.focus(); }
+function docInsertLink() { const url = prompt('URL do link (ex: https://exemplo.com):'); if (!url) return; document.execCommand('createLink', false, url); }
 function docInsertTemplate(type) {
-  const area = $('docEditorArea');
-  if (!area) return;
+  const area = $('docEditorArea'); if (!area) return;
   if (area.innerHTML.trim() && !confirm('Inserir estrutura base substituirá o conteúdo atual. Continuar?')) return;
   const base = type === 'privacy'
-    ? `<h2>Política de Privacidade</h2>
-<p>Última atualização: __DATA__</p>
-<h3>1. Informações que coletamos</h3>
-<p>Descreva aqui quais dados são coletados dos clientes.</p>
-<h3>2. Como usamos suas informações</h3>
-<ul><li>Para processar pedidos</li><li>Para entregas</li><li>Para comunicação</li></ul>
-<h3>3. Compartilhamento de dados</h3>
-<p>Descreva se e como os dados são compartilhados.</p>
-<h3>4. Seus direitos</h3>
-<p>Descreva os direitos do titular dos dados.</p>
-<h3>5. Contato</h3>
-<p>Informe o e-mail para dúvidas sobre privacidade.</p>`
-    : `<h2>Termos de Uso</h2>
-<p>Última atualização: __DATA__</p>
-<h3>1. Aceitação dos termos</h3>
-<p>Ao usar o aplicativo, o cliente concorda com estes termos.</p>
-<h3>2. Cadastro e conta</h3>
-<p>Descreva as regras de cadastro e uso da conta.</p>
-<h3>3. Pedidos e pagamentos</h3>
-<p>Descreva as condições de pedidos, prazos e formas de pagamento.</p>
-<h3>4. Cancelamentos e reembolsos</h3>
-<p>Descreva a política de cancelamento.</p>
-<h3>5. Responsabilidades</h3>
-<p>Descreva as responsabilidades das partes.</p>
-<h3>6. Contato</h3>
-<p>Informe o e-mail de atendimento.</p>`;
+    ? `<h2>Política de Privacidade</h2>\n<p>Última atualização: __DATA__</p>\n<h3>1. Informações que coletamos</h3>\n<p>Descreva aqui quais dados são coletados dos clientes.</p>\n<h3>2. Como usamos suas informações</h3>\n<ul><li>Para processar pedidos</li><li>Para entregas</li><li>Para comunicação</li></ul>\n<h3>3. Compartilhamento de dados</h3>\n<p>Descreva se e como os dados são compartilhados.</p>\n<h3>4. Seus direitos</h3>\n<p>Descreva os direitos do titular dos dados.</p>\n<h3>5. Contato</h3>\n<p>Informe o e-mail para dúvidas sobre privacidade.</p>`
+    : `<h2>Termos de Uso</h2>\n<p>Última atualização: __DATA__</p>\n<h3>1. Aceitação dos termos</h3>\n<p>Ao usar o aplicativo, o cliente concorda com estes termos.</p>\n<h3>2. Cadastro e conta</h3>\n<p>Descreva as regras de cadastro e uso da conta.</p>\n<h3>3. Pedidos e pagamentos</h3>\n<p>Descreva as condições de pedidos, prazos e formas de pagamento.</p>\n<h3>4. Cancelamentos e reembolsos</h3>\n<p>Descreva a política de cancelamento.</p>\n<h3>5. Responsabilidades</h3>\n<p>Descreva as responsabilidades das partes.</p>\n<h3>6. Contato</h3>\n<p>Informe o e-mail de atendimento.</p>`;
   area.innerHTML = base.replace('__DATA__', new Date().toLocaleDateString('pt-BR'));
 }
-
-function saveDocDraft() {
-  const area = $('docEditorArea');
-  if (!area) return;
-  const db = DB.get();
-  const doc = db.legalDocs[_docEditorState.type];
+async function saveDocDraft() {
+  const area = $('docEditorArea'); if (!area) return;
+  const doc = DB.getLegal(_docEditorState.type) || { title: _docEditorState.type === 'privacy' ? 'Política de Privacidade' : 'Termos de Uso', content: '', published: false, version: 0, updatedAt: null, history: [] };
   doc.content = area.innerHTML;
   doc.updatedAt = Date.now();
   if (!doc.published) doc.version = 0;
-  DB.set(db);
-  closeModal();
-  renderAdminLegal();
-  toast('Rascunho salvo. Publique para tornar visível.', 'info');
+  try {
+    await DB.saveLegal(_docEditorState.type, doc);
+    closeModal(); renderAdminLegal();
+    toast('Rascunho salvo. Publique para tornar visível.', 'info');
+  } catch(e){ toast('Erro','error'); }
 }
-
-function publishDoc() {
-  const area = $('docEditorArea');
-  if (!area) return;
+async function publishDoc() {
+  const area = $('docEditorArea'); if (!area) return;
   const html = area.innerHTML.trim();
   if (!html || html === '<br>') return toast('Digite algum conteúdo antes de publicar', 'error');
   if (!confirm('Publicar esta versão? O conteúdo anterior será salvo no histórico.')) return;
-
-  const db = DB.get();
-  const doc = db.legalDocs[_docEditorState.type];
+  const doc = DB.getLegal(_docEditorState.type) || { title: _docEditorState.type === 'privacy' ? 'Política de Privacidade' : 'Termos de Uso', content: '', published: false, version: 0, updatedAt: null, history: [] };
   if (!doc.history) doc.history = [];
   if (doc.content) {
-    doc.history.unshift({
-      version: doc.version,
-      content: doc.content,
-      publishedAt: doc.updatedAt
-    });
+    doc.history.unshift({ version: doc.version, content: doc.content, publishedAt: doc.updatedAt });
     if (doc.history.length > 10) doc.history = doc.history.slice(0, 10);
   }
   doc.content = html;
   doc.published = true;
   doc.version = (doc.version || 0) + 1;
   doc.updatedAt = Date.now();
-  DB.set(db);
-  closeModal();
-  renderAdminLegal();
-  toast(`Publicado! Versão ${doc.version} agora visível aos clientes.`, 'success');
+  try {
+    await DB.saveLegal(_docEditorState.type, doc);
+    closeModal(); renderAdminLegal();
+    toast(`Publicado! Versão ${doc.version} agora visível aos clientes.`, 'success');
+  } catch(e){ toast('Erro','error'); }
 }
-
 function previewDocAdmin(type) {
-  const db = DB.get();
-  const doc = db.legalDocs[type];
-  if (!doc.content) return toast('Sem conteúdo', 'info');
+  const doc = DB.getLegal(type);
+  if (!doc || !doc.content) return toast('Sem conteúdo', 'info');
   openModal(`
-    <div class="modal-header">
-      <h3>👁️ Pré-visualização — ${type==='privacy'?'Política de Privacidade':'Termos de Uso'}</h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body doc-view-modal">
-      <div class="doc-content">${doc.content}</div>
-    </div>
+    <div class="modal-header"><h3>👁️ Pré-visualização — ${type==='privacy'?'Política de Privacidade':'Termos de Uso'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body doc-view-modal"><div class="doc-content">${doc.content}</div></div>
     <div class="modal-foot"><button class="btn-save" onclick="closeModal()" style="flex:1;justify-content:center">Fechar</button></div>
   `);
 }
-
 function showDocHistory(type) {
-  const db = DB.get();
-  const doc = db.legalDocs[type];
-  if (!doc.history || !doc.history.length) return toast('Sem histórico', 'info');
+  const doc = DB.getLegal(type);
+  if (!doc || !doc.history || !doc.history.length) return toast('Sem histórico', 'info');
   openModal(`
-    <div class="modal-header">
-      <h3>📜 Histórico — ${type==='privacy'?'Política de Privacidade':'Termos de Uso'}</h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-header"><h3>📜 Histórico — ${type==='privacy'?'Política de Privacidade':'Termos de Uso'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <p style="font-size:12px;color:var(--text-light);margin-bottom:14px">Versões publicadas anteriormente. Você pode restaurar qualquer uma delas.</p>
       <div class="doc-history-list">
-        ${doc.history.map((h, i) => `
-          <div class="doc-history-item">
-            <div class="dhi-info">
-              <strong>Versão ${h.version || '—'}</strong>
-              <small>${h.publishedAt ? new Date(h.publishedAt).toLocaleString('pt-BR') : 'Data desconhecida'}</small>
-            </div>
-            <div style="display:flex;gap:6px">
-              <button class="btn-sm ghost" onclick="viewHistoryDoc('${type}', ${i})">👁️ Ver</button>
-              <button class="btn-sm primary" onclick="restoreHistoryDoc('${type}', ${i})">↩️ Restaurar</button>
-            </div>
-          </div>
-        `).join('')}
+        ${doc.history.map((h, i) => `<div class="doc-history-item"><div class="dhi-info"><strong>Versão ${h.version || '—'}</strong><small>${h.publishedAt ? new Date(h.publishedAt).toLocaleString('pt-BR') : 'Data desconhecida'}</small></div><div style="display:flex;gap:6px"><button class="btn-sm ghost" onclick="viewHistoryDoc('${type}', ${i})">👁️ Ver</button><button class="btn-sm primary" onclick="restoreHistoryDoc('${type}', ${i})">↩️ Restaurar</button></div></div>`).join('')}
       </div>
     </div>
     <div class="modal-foot"><button class="btn-reset" onclick="closeModal()" style="flex:1">Fechar</button></div>
   `);
 }
-
 function viewHistoryDoc(type, idx) {
-  const db = DB.get();
-  const h = db.legalDocs[type].history[idx];
-  if (!h) return;
+  const h = DB.getLegal(type).history[idx]; if (!h) return;
   openModal(`
-    <div class="modal-header">
-      <h3>Versão ${h.version || '—'} — ${type==='privacy'?'Política':'Termos'}</h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body doc-view-modal">
-      <div class="doc-content">${h.content}</div>
-    </div>
+    <div class="modal-header"><h3>Versão ${h.version || '—'} — ${type==='privacy'?'Política':'Termos'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body doc-view-modal"><div class="doc-content">${h.content}</div></div>
     <div class="modal-foot"><button class="btn-save" onclick="closeModal()" style="flex:1;justify-content:center">Fechar</button></div>
   `);
 }
-
-function restoreHistoryDoc(type, idx) {
+async function restoreHistoryDoc(type, idx) {
   if (!confirm('Restaurar esta versão como a atual? A versão atual também será salva no histórico.')) return;
-  const db = DB.get();
-  const doc = db.legalDocs[type];
+  const doc = DB.getLegal(type);
+  if (!doc || !doc.history || !doc.history[idx]) return;
   const h = doc.history[idx];
-  if (!h) return;
   if (!doc.history) doc.history = [];
   doc.history.unshift({ version: doc.version, content: doc.content, publishedAt: doc.updatedAt });
   doc.content = h.content;
@@ -4776,20 +4643,20 @@ function restoreHistoryDoc(type, idx) {
   doc.updatedAt = Date.now();
   doc.history.splice(idx + 1, 1);
   if (doc.history.length > 10) doc.history = doc.history.slice(0, 10);
-  DB.set(db);
-  closeModal();
-  renderAdminLegal();
-  toast('Versão restaurada e publicada!', 'success');
+  try {
+    await DB.saveLegal(type, doc);
+    closeModal(); renderAdminLegal();
+    toast('Versão restaurada e publicada!', 'success');
+  } catch(e){ toast('Erro','error'); }
 }
 
 /* =========================================================
-   CONFIGURAÇÕES GERAIS
+   CONFIGURAÇÕES
 ========================================================= */
 let _draftLogo = null;
 
 function renderAdminConfig() {
-  const db = DB.get();
-  const c = db.config;
+  const c = DB.getConfig();
   _draftLogo = c.brandLogo || '';
   $('adminMain').innerHTML = `
     <h2>Configurações</h2>
@@ -4801,14 +4668,10 @@ function renderAdminConfig() {
       </div>
       <div class="branding-layout">
         <div class="logo-uploader">
-          <div class="logo-preview" id="brandLogoPreview" onclick="document.getElementById('brandLogoFile').click()">
-            ${_draftLogo ? `<img src="${_draftLogo}" alt="logo">` : '<span>🍱</span>'}
-          </div>
+          <div class="logo-preview" id="brandLogoPreview" onclick="document.getElementById('brandLogoFile').click()">${_draftLogo ? `<img src="${_draftLogo}" alt="logo">` : '<span>🍱</span>'}</div>
           <input type="file" id="brandLogoFile" accept="image/*" onchange="onBrandLogoChange(event)" style="display:none">
           <div class="logo-buttons">
-            <button class="btn-sm primary" type="button" onclick="document.getElementById('brandLogoFile').click()">
-              📷 ${_draftLogo ? 'Trocar' : 'Adicionar'}
-            </button>
+            <button class="btn-sm primary" type="button" onclick="document.getElementById('brandLogoFile').click()">📷 ${_draftLogo ? 'Trocar' : 'Adicionar'}</button>
             ${_draftLogo ? `<button class="btn-sm danger" type="button" onclick="removeBrandLogoDraft()">🗑️ Remover</button>` : ''}
           </div>
           <small style="font-size:10px;color:var(--text-light);text-align:center;line-height:1.4">PNG, JPG ou WEBP<br>Recomendado: 512x512</small>
@@ -4820,10 +4683,7 @@ function renderAdminConfig() {
             <div class="live-preview-label">👁️ Pré-visualização ao vivo</div>
             <div class="live-preview-content">
               <div class="live-preview-logo" id="livePreviewLogo">${_draftLogo ? `<img src="${_draftLogo}" alt="logo">` : '🍱'}</div>
-              <div class="live-preview-text">
-                <h4 id="livePreviewName">${c.brandName||'MarmitaXpress'}</h4>
-                <p id="livePreviewSlogan">${c.brandSlogan||'Sabor caseiro, entrega rápida'}</p>
-              </div>
+              <div class="live-preview-text"><h4 id="livePreviewName">${c.brandName||'MarmitaXpress'}</h4><p id="livePreviewSlogan">${c.brandSlogan||'Sabor caseiro, entrega rápida'}</p></div>
             </div>
           </div>
         </div>
@@ -4853,14 +4713,11 @@ function renderAdminConfig() {
       </div>
       <div class="save-bar">
         <div class="save-hint"><span>💡</span><span>Regras aplicadas a novos pedidos</span></div>
-        <div class="save-bar-actions">
-          <button class="btn-save" onclick="saveOperationConfig()"><span>💾</span> Salvar operação</button>
-        </div>
+        <div class="save-bar-actions"><button class="btn-save" onclick="saveOperationConfig()"><span>💾</span> Salvar operação</button></div>
       </div>
     </div>
   `;
 }
-
 function compressImage(file, maxWidth, maxHeight, quality, callback) {
   const reader = new FileReader();
   reader.readAsDataURL(file);
@@ -4879,7 +4736,6 @@ function compressImage(file, maxWidth, maxHeight, quality, callback) {
     };
   };
 }
-
 function onBrandLogoChange(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
@@ -4891,23 +4747,13 @@ function onBrandLogoChange(e) {
     toast('Imagem carregada!', 'success');
   });
 }
-
 function refreshLogoPreview() {
-  const prev = $('brandLogoPreview');
-  if (prev) prev.innerHTML = _draftLogo ? `<img src="${_draftLogo}" alt="logo">` : '<span>🍱</span>';
-  const liveLogo = $('livePreviewLogo');
-  if (liveLogo) liveLogo.innerHTML = _draftLogo ? `<img src="${_draftLogo}" alt="logo">` : '🍱';
+  const prev = $('brandLogoPreview'); if (prev) prev.innerHTML = _draftLogo ? `<img src="${_draftLogo}" alt="logo">` : '<span>🍱</span>';
+  const liveLogo = $('livePreviewLogo'); if (liveLogo) liveLogo.innerHTML = _draftLogo ? `<img src="${_draftLogo}" alt="logo">` : '🍱';
   const buttonsWrap = document.querySelector('.logo-buttons');
-  if (buttonsWrap) {
-    buttonsWrap.innerHTML = `
-      <button class="btn-sm primary" type="button" onclick="document.getElementById('brandLogoFile').click()">📷 ${_draftLogo ? 'Trocar' : 'Adicionar'}</button>
-      ${_draftLogo ? `<button class="btn-sm danger" type="button" onclick="removeBrandLogoDraft()">🗑️ Remover</button>` : ''}
-    `;
-  }
+  if (buttonsWrap) buttonsWrap.innerHTML = `<button class="btn-sm primary" type="button" onclick="document.getElementById('brandLogoFile').click()">📷 ${_draftLogo ? 'Trocar' : 'Adicionar'}</button>${_draftLogo ? `<button class="btn-sm danger" type="button" onclick="removeBrandLogoDraft()">🗑️ Remover</button>` : ''}`;
 }
-
 function removeBrandLogoDraft() { _draftLogo = ''; refreshLogoPreview(); markDirty(); }
-
 function updateLivePreview() {
   const name = $('brandNameInput')?.value || 'MarmitaXpress';
   const slogan = $('brandSloganInput')?.value || '';
@@ -4915,18 +4761,12 @@ function updateLivePreview() {
   const s = $('livePreviewSlogan'); if (s) s.textContent = slogan;
   markDirty();
 }
-
 function markDirty() {
   const hint = $('brandingSaveHint');
-  if (hint) {
-    hint.classList.add('dirty');
-    hint.innerHTML = '<span>✏️</span><span>Alterações não salvas — clique em <strong>Salvar alterações</strong></span>';
-  }
+  if (hint) { hint.classList.add('dirty'); hint.innerHTML = '<span>✏️</span><span>Alterações não salvas — clique em <strong>Salvar alterações</strong></span>'; }
 }
-
 function resetBrandingDraft() {
-  const db = DB.get();
-  const c = db.config;
+  const c = DB.getConfig();
   _draftLogo = c.brandLogo || '';
   if ($('brandNameInput')) $('brandNameInput').value = c.brandName || 'MarmitaXpress';
   if ($('brandSloganInput')) $('brandSloganInput').value = c.brandSlogan || 'Sabor caseiro, entrega rápida';
@@ -4935,8 +4775,7 @@ function resetBrandingDraft() {
   if (hint) { hint.classList.remove('dirty'); hint.innerHTML = '<span>💡</span><span>Alterações são aplicadas em toda a interface</span>'; }
   toast('Valores restaurados', 'info');
 }
-
-function saveBrandingConfig() {
+async function saveBrandingConfig() {
   const name = ($('brandNameInput')?.value || '').trim();
   const slogan = ($('brandSloganInput')?.value || '').trim();
   if (!name) return toast('O nome da loja é obrigatório', 'error');
@@ -4945,64 +4784,37 @@ function saveBrandingConfig() {
   const btn = $('saveBrandingBtn');
   if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> Salvando...'; }
   try {
-    const db = DB.get();
-    db.config.brandName = name;
-    db.config.brandSlogan = slogan || 'Sabor caseiro, entrega rápida';
-    db.config.brandLogo = _draftLogo || '';
-    DB.set(db); applyBranding();
+    await DB.saveConfig({
+      brandName: name,
+      brandSlogan: slogan || 'Sabor caseiro, entrega rápida',
+      brandLogo: _draftLogo || ''
+    });
+    applyBranding();
     const hint = $('brandingSaveHint');
-    if (hint) {
-      hint.classList.remove('dirty');
-      hint.innerHTML = '<span>✅</span><span><strong>Salvo!</strong> Aplicado em toda a interface</span>';
-      setTimeout(() => { hint.innerHTML = '<span>💡</span><span>Alterações são aplicadas em toda a interface</span>'; }, 3000);
-    }
+    if (hint) { hint.classList.remove('dirty'); hint.innerHTML = '<span>✅</span><span><strong>Salvo!</strong> Aplicado em toda a interface</span>'; setTimeout(() => { hint.innerHTML = '<span>💡</span><span>Alterações são aplicadas em toda a interface</span>'; }, 3000); }
     toast('Identidade visual salva!', 'success');
-  } catch (err) {
-    toast('Erro de armazenamento.', 'error');
-  } finally {
-    if (btn) { btn.disabled = false; btn.innerHTML = '<span>💾</span> Salvar alterações'; }
-  }
+  } catch (err) { toast('Erro de armazenamento.', 'error'); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = '<span>💾</span> Salvar alterações'; } }
 }
-
-function saveOperationConfig() {
-  const db = DB.get();
-  db.config.deliveryFee = parseFloat($('cfgFee').value) || 0;
-  db.config.minOrder = parseFloat($('cfgMin').value) || 0;
-  db.config.freeDeliveryAbove = parseFloat($('cfgFree').value) || 999999;
-  db.config.openTime = $('cfgOpen').value;
-  db.config.closeTime = $('cfgClose').value;
-  db.config.estimatedTime = $('cfgTime').value;
-  db.config.pixKey = $('cfgPix').value;
-  DB.set(db); applyBranding();
-  toast('Configurações de operação salvas!', 'success');
+async function saveOperationConfig() {
+  try {
+    await DB.saveConfig({
+      deliveryFee: parseFloat($('cfgFee').value) || 0,
+      minOrder: parseFloat($('cfgMin').value) || 0,
+      freeDeliveryAbove: parseFloat($('cfgFree').value) || 999999,
+      openTime: $('cfgOpen').value,
+      closeTime: $('cfgClose').value,
+      estimatedTime: $('cfgTime').value,
+      pixKey: $('cfgPix').value
+    });
+    applyBranding();
+    toast('Configurações de operação salvas!', 'success');
+  } catch (e) { toast('Erro','error'); }
 }
-
-function toggleStore() {
-  const db = DB.get();
-  db.config.storeOpen = !db.config.storeOpen;
-  DB.set(db);
-  toast(`Loja ${db.config.storeOpen?'aberta':'fechada'}`, 'success');
-  if (currentUser?.role === 'client') renderHome();
+async function toggleStore() {
+  const c = DB.getConfig();
+  try {
+    await DB.saveConfig({ storeOpen: !c.storeOpen });
+    toast(`Loja ${!c.storeOpen?'aberta':'fechada'}`, 'success');
+  } catch(e){ toast('Erro','error'); }
 }
-
-/* =========================================================
-   POLLING DE NOVOS PEDIDOS E ATUALIZAÇÃO DE STATUS
-========================================================= */
-setInterval(() => {
-  if (currentUser?.role === 'admin') {
-    const db = DB.get();
-    const newCount = db.orders.filter(o=>o.status==='received').length;
-    const badge = $('newOrderBadge');
-    if (badge) {
-      if (newCount>0) { badge.style.display='inline-block'; badge.textContent=newCount; }
-      else badge.style.display='none';
-    }
-  }
-  if (currentUser?.role === 'client' && currentView==='orders') renderOrders();
-}, 5000);
-
-/* Garante que o banco está inicializado */
-DB.get();
-</script>
-</body>
-</html>
