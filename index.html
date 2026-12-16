@@ -693,11 +693,121 @@ tr:hover td{background:#fafafa}
   body>*:not(#printArea){display:none!important}
   #printArea{display:block!important;font-family:'Courier New',monospace;color:#000;font-size:13px;padding:16px;line-height:1.5}
 }
+/* ===== ORDEM DE EXIBIÇÃO ===== */
+.display-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.display-order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  transition: all .2s;
+}
+.display-order-item:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 16px rgba(255,107,53,.1);
+}
+.display-order-item .doi-handle {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  background: #f3f3f5;
+  border-radius: 8px;
+  font-size: 16px;
+  color: var(--text-light);
+  flex-shrink: 0;
+}
+.display-order-item .doi-info {
+  flex: 1; min-width: 0;
+}
+.display-order-item .doi-info strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 2px;
+}
+.display-order-item .doi-info small {
+  font-size: 11px;
+  color: var(--text-light);
+  font-weight: 500;
+}
+.display-order-item .doi-position {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--gradient);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(255,107,53,.35);
+}
+.display-order-item .doi-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.display-order-item .doi-actions button {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: #f3f3f5;
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.display-order-item .doi-actions button:hover:not(:disabled) {
+  background: var(--primary);
+  color: #fff;
+}
+.display-order-item .doi-actions button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.display-order-preview {
+  background: #fafafa;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+}
+.display-order-preview h5 {
+  font-size: 11px; font-weight: 700;
+  color: var(--text-light);
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 10px;
+}
+.display-order-preview .dop-line {
+  font-size: 13px;
+  color: var(--secondary);
+  font-weight: 600;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.display-order-preview .dop-line .dop-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(255,107,53,.15);
+  color: var(--primary);
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
 </style>
 </head>
 <body>
 <!-- AUTH SCREEN -->
-<div class="auth-screen" id="authScreen">
+<div class="auth-screen" id="authScreen"
+style="visibility:hidden">
   <div class="auth-grid-bg"></div>
   <div class="auth-orb orb-1"></div>
   <div class="auth-orb orb-2"></div>
@@ -1104,6 +1214,10 @@ tr:hover td{background:#fafafa}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         Configurações
       </button>
+      <button onclick="adminView('displayOrder',this)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+  Ordem de Exibição
+</button>
       <button onclick="logout()" style="color:#ff8888">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Sair
@@ -1620,7 +1734,7 @@ function applyBranding() {
   const name = cfg.brandName || 'MarmitaXpress';
   const slogan = cfg.brandSlogan || 'Sabor caseiro, entrega rápida';
   const logo = cfg.brandLogo || '';
-
+try { localStorage.setItem('brand_cache', JSON.stringify({ name, slogan, logo })); } catch (e) {}
   const bn = $('brandName'); if (bn) bn.textContent = name;
   const bs = $('brandSlogan'); if (bs) bs.textContent = slogan;
   const bi = $('brandIcon');
@@ -1862,7 +1976,17 @@ window.addEventListener('DOMContentLoaded', async () => {
       particles.appendChild(p);
     }
   }
-
+// Aplica branding do cache local INSTANTANEAMENTE (antes do Firebase conectar)
+try {
+  const cached = localStorage.getItem('brand_cache');
+  if (cached) {
+    const { name, slogan, logo } = JSON.parse(cached);
+    const bn = $('brandName'); if (bn) bn.textContent = name;
+    const bs = $('brandSlogan'); if (bs) bs.textContent = slogan;
+    const bi = $('brandIcon');
+    if (bi) bi.innerHTML = logo ? `<img src="${logo}" alt="${name}">` : '<span>🍱</span>';
+  }
+} catch (e) {}
   let attempts = 0;
   while (!window.firebaseModules && attempts < 50) {
     await new Promise(r => setTimeout(r, 100));
@@ -1882,9 +2006,13 @@ window.addEventListener('DOMContentLoaded', async () => {
     await DB.loadAll();
     applyBranding();
     switchAuth('login');
+   const authEl = $('authScreen');
+if (authEl) authEl.style.visibility = 'visible';
   } catch (e) {
     console.error('Erro no bootstrap:', e);
     toast('Erro ao conectar: ' + (e.message || 'verifique sua internet'), 'error');
+    const authEl = $('authScreen');
+if (authEl) authEl.style.visibility = 'visible';
   }
 
   const sid = localStorage.getItem('marmitaxpress_session');
@@ -3069,6 +3197,7 @@ function adminView(v, btn) {
   if (v==='reports') renderAdminReports();
   if (v==='legal') renderAdminLegal();
   if (v==='config') renderAdminConfig();
+  if (v==='displayOrder') renderAdminDisplayOrder();
   if (window.innerWidth<900) closeSidebar();
 }
 
@@ -3236,15 +3365,8 @@ function renderAdminOrdersList(filter) {
     const code = o.displayId || ('#'+String(o.id).slice(-5));
     const expanded = _expandedOrders.has(o.id);
     function renderIngGroups(item) {
-      if (!item.custom) return '';
-      const g = [];
-      if (item.meats?.length) g.push(`<div class="aoc-ingredient-group"><div class="aoc-ing-label">🥩 Carnes</div><div class="aoc-ing-items">${item.meats.map(m=>`<span class="aoc-ing-chip">${m}</span>`).join('')}</div></div>`);
-      if (item.acomp?.length) g.push(`<div class="aoc-ingredient-group"><div class="aoc-ing-label">🍚 Acompanhamentos</div><div class="aoc-ing-items">${item.acomp.map(a=>`<span class="aoc-ing-chip">${a}</span>`).join('')}</div></div>`);
-      if (item.salad?.length) g.push(`<div class="aoc-ingredient-group"><div class="aoc-ing-label">🥗 Saladas</div><div class="aoc-ing-items">${item.salad.map(s=>`<span class="aoc-ing-chip">${s}</span>`).join('')}</div></div>`);
-      if (item.guarn?.length) g.push(`<div class="aoc-ingredient-group"><div class="aoc-ing-label">🍟 Guarnições</div><div class="aoc-ing-items">${item.guarn.map(x=>`<span class="aoc-ing-chip">${x}</span>`).join('')}</div></div>`);
-      if (item.obs) g.push(`<div class="aoc-obs-box"><strong>Observações:</strong> ${item.obs}</div>`);
-      return g.join('');
-    }
+  return renderIngredientGroupsHTML(item);
+}
     return `<div class="admin-order-card ${expanded?'expanded':''}" data-order-id="${o.id}">
       <div class="aoc-header" onclick="toggleAdminOrder(${o.id})">
         <div class="aoc-head-left">
@@ -3351,12 +3473,12 @@ function printOrder(orderId) {
     const l = [];
     l.push(`<div class="pr-row"><strong>${i.qty}x ${i.name}${i.size ? ' ('+i.size+')' : ''}</strong><span>${fmt(i.price*i.qty)}</span></div>`);
     if (i.custom) {
-      if (i.meats?.length) l.push(`<div>  🥩 Carnes: ${i.meats.join(', ')}</div>`);
-      if (i.acomp?.length) l.push(`<div>  🍚 Acomp: ${i.acomp.join(', ')}</div>`);
-      if (i.salad?.length) l.push(`<div>  🥗 Saladas: ${i.salad.join(', ')}</div>`);
-      if (i.guarn?.length) l.push(`<div>  🍟 Guarn: ${i.guarn.join(', ')}</div>`);
-      if (i.obs) l.push(`<div class="pr-obs">📝 OBS: ${i.obs}</div>`);
-    }
+  const groups = getIngredientGroups(i);
+  groups.forEach(g => {
+    l.push(`<div>  ${g.icon} ${g.label}: ${g.items.join(', ')}</div>`);
+  });
+  if (i.obs) l.push(`<div class="pr-obs">📝 OBS: ${i.obs}</div>`);
+}
     return l.join('');
   }).join('<hr>');
   const cfg = DB.getConfig();
@@ -3413,10 +3535,14 @@ function renderKitchen() {
           <div class="kitchen-detail"><strong>⏰ Horário:</strong> ${new Date(o.createdAt).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}</div>
           <div class="kitchen-detail"><strong>👤 Cliente:</strong> ${addr.name || 'Cliente'}</div>
           <div class="kitchen-detail"><strong>🍱 Itens:</strong> ${o.items.map(i=>`${i.qty}x ${i.name}`).join(' + ')}</div>
-          ${allMeats.length ? `<div class="kitchen-detail"><strong>🥩 Carnes:</strong> ${allMeats.join(', ')}</div>` : ''}
-          ${allAcomp.length ? `<div class="kitchen-detail"><strong>🍚 Acomp:</strong> ${allAcomp.join(', ')}</div>` : ''}
-          ${allSalad.length ? `<div class="kitchen-detail"><strong>🥗 Saladas:</strong> ${allSalad.join(', ')}</div>` : ''}
-          ${allGuarn.length ? `<div class="kitchen-detail"><strong>🍟 Guarn:</strong> ${allGuarn.join(', ')}</div>` : ''}
+         ${getDisplayOrder().map(cat => {
+  const map = { acompanhamentos: allAcomp, carnes: allMeats, saladas: allSalad, guarnicoes: allGuarn };
+  const arr = map[cat] || [];
+  if (!arr.length) return '';
+  const icons = { acompanhamentos: '🍚', carnes: '🥩', saladas: '🥗', guarnicoes: '🍟' };
+  const labels = { acompanhamentos: 'Acomp', carnes: 'Carnes', saladas: 'Saladas', guarnicoes: 'Guarn' };
+  return `<div class="kitchen-detail"><strong>${icons[cat]} ${labels[cat]}:</strong> ${arr.join(', ')}</div>`;
+}).join('')}
           ${allObs.length ? `<div class="aoc-obs-box" style="margin-top:8px"><strong>OBS:</strong> ${allObs.join(' | ')}</div>` : ''}
           <div class="btn-row" style="margin-top:12px">
             ${o.status==='received'?`<button class="btn-sm success" onclick="updateOrderStatus(${o.id},'confirmed')">✓ Confirmar</button>`:''}
@@ -4183,6 +4309,199 @@ setInterval(() => {
   if (currentUser?.role === 'admin') updateNewOrderBadge();
 }, 5000);
 
+/* =========================================================
+   ORDEM DE EXIBIÇÃO DOS INGREDIENTES NO PEDIDO
+   ========================================================= */
+const DISPLAY_ORDER_KEY = 'displayOrder';
+
+function getDisplayOrder() {
+  const cfg = DB.getConfig();
+  if (cfg && Array.isArray(cfg.displayOrder) && cfg.displayOrder.length > 0) {
+    return cfg.displayOrder;
+  }
+  return ['acompanhamentos', 'carnes', 'saladas', 'guarnicoes'];
+}
+
+function getCategoryLabel(cat) {
+  const labels = {
+    acompanhamentos: 'Acompanhamentos (feijão, arroz, macarrão...)',
+    carnes: 'Carnes',
+    saladas: 'Saladas',
+    guarnicoes: 'Guarnições'
+  };
+  return labels[cat] || cat;
+}
+
+function getCategoryIcon(cat) {
+  const icons = {
+    acompanhamentos: '🍚',
+    carnes: '🥩',
+    saladas: '🥗',
+    guarnicoes: '🍟'
+  };
+  return icons[cat] || '🍽️';
+}
+
+function getCategoryEmoji(cat) { return getCategoryIcon(cat); }
+
+function getIngredientGroups(item) {
+  if (!item.custom) return [];
+  const order = getDisplayOrder();
+  const groups = [];
+  const map = {
+    acompanhamentos: item.acomp || [],
+    carnes: item.meats || [],
+    saladas: item.salad || [],
+    guarnicoes: item.guarn || []
+  };
+  order.forEach(cat => {
+    const arr = map[cat];
+    if (arr && arr.length > 0) {
+      groups.push({
+        category: cat,
+        label: getCategoryLabel(cat),
+        icon: getCategoryIcon(cat),
+        items: arr
+      });
+    }
+  });
+  Object.keys(map).forEach(cat => {
+    if (!order.includes(cat) && map[cat].length > 0) {
+      groups.push({
+        category: cat,
+        label: getCategoryLabel(cat),
+        icon: getCategoryIcon(cat),
+        items: map[cat]
+      });
+    }
+  });
+  return groups;
+}
+
+function renderIngredientGroupsHTML(item) {
+  const groups = getIngredientGroups(item);
+  if (groups.length === 0 && !item.obs) return '';
+  let html = '';
+  groups.forEach(g => {
+    html += `<div class="aoc-ingredient-group">
+      <div class="aoc-ing-label">${g.icon} ${g.label}</div>
+      <div class="aoc-ing-items">${g.items.map(x => `<span class="aoc-ing-chip">${x}</span>`).join('')}</div>
+    </div>`;
+  });
+  if (item.obs) {
+    html += `<div class="aoc-obs-box"><strong>Observações:</strong> ${item.obs}</div>`;
+  }
+  return html;
+}
+
+function renderAdminDisplayOrder() {
+  const order = getDisplayOrder();
+  const allCategories = [
+    { key: 'acompanhamentos', label: 'Acompanhamentos', icon: '🍚', desc: 'Feijão, arroz, macarrão...' },
+    { key: 'carnes', label: 'Carnes', icon: '🥩', desc: 'Bife, frango, porco...' },
+    { key: 'saladas', label: 'Saladas', icon: '🥗', desc: 'Alface, vinagrete...' },
+    { key: 'guarnicoes', label: 'Guarnições', icon: '🍟', desc: 'Batata frita, farofa...' }
+  ];
+  const ordered = order.map(k => allCategories.find(c => c.key === k)).filter(Boolean);
+  allCategories.forEach(c => { if (!ordered.find(o => o.key === c.key)) ordered.push(c); });
+
+  $('adminMain').innerHTML = `
+    <h2>🔀 Ordem de Exibição dos Ingredientes</h2>
+    <p style="font-size:13px;color:var(--text-light);margin-bottom:20px;line-height:1.6">
+      Defina a <strong>ordem em que as categorias de ingredientes aparecem</strong> quando o pedido é aberto no admin, na cozinha e na impressão.
+      <br><br>
+      <strong>Exemplo prático:</strong> se você colocar "Acompanhamentos" em 1º e "Carnes" em 2º, a equipe verá primeiro o feijão/arroz/macarrão e depois as carnes — exatamente a ordem de montagem da marmita.
+    </p>
+    <div class="display-order-list" id="displayOrderList">
+      ${ordered.map((cat, idx) => `
+        <div class="display-order-item" data-cat="${cat.key}">
+          <div class="doi-handle">${cat.icon}</div>
+          <div class="doi-info">
+            <strong>${cat.label}</strong>
+            <small>${cat.desc}</small>
+          </div>
+          <div class="doi-position">${idx + 1}º</div>
+          <div class="doi-actions">
+            <button onclick="moveDisplayOrder('${cat.key}', -1)" ${idx === 0 ? 'disabled' : ''} title="Mover para cima">▲</button>
+            <button onclick="moveDisplayOrder('${cat.key}', 1)" ${idx === ordered.length - 1 ? 'disabled' : ''} title="Mover para baixo">▼</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="display-order-preview">
+      <h5>👁️ Pré-visualização de como o pedido vai aparecer</h5>
+      ${ordered.map((cat, idx) => `
+        <div class="dop-line">
+          <span class="dop-num">${idx + 1}</span>
+          <span>${cat.icon} ${cat.label}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="save-bar" style="margin-top:20px">
+      <div class="save-hint"><span>💡</span><span>A ordem é aplicada em <strong>Pedidos</strong>, <strong>Cozinha</strong> e na <strong>Impressão</strong></span></div>
+      <div class="save-bar-actions">
+        <button class="btn-reset" onclick="renderAdminDisplayOrder()">↺ Restaurar</button>
+        <button class="btn-save" onclick="saveDisplayOrder()"><span>💾</span> Salvar ordem</button>
+      </div>
+    </div>
+  `;
+}
+
+function moveDisplayOrder(catKey, direction) {
+  let order = window._displayOrderDraft || [...getDisplayOrder()];
+  const idx = order.indexOf(catKey);
+  if (idx < 0) return;
+  const newIdx = idx + direction;
+  if (newIdx < 0 || newIdx >= order.length) return;
+  [order[idx], order[newIdx]] = [order[newIdx], order[idx]];
+  window._displayOrderDraft = order;
+  renderAdminDisplayOrderWithDraft(order);
+}
+
+function renderAdminDisplayOrderWithDraft(order) {
+  const allCategories = [
+    { key: 'acompanhamentos', label: 'Acompanhamentos', icon: '🍚', desc: 'Feijão, arroz, macarrão...' },
+    { key: 'carnes', label: 'Carnes', icon: '🥩', desc: 'Bife, frango, porco...' },
+    { key: 'saladas', label: 'Saladas', icon: '🥗', desc: 'Alface, vinagrete...' },
+    { key: 'guarnicoes', label: 'Guarnições', icon: '🍟', desc: 'Batata frita, farofa...' }
+  ];
+  const ordered = order.map(k => allCategories.find(c => c.key === k)).filter(Boolean);
+  allCategories.forEach(c => { if (!ordered.find(o => o.key === c.key)) ordered.push(c); });
+
+  const list = $('displayOrderList');
+  if (list) {
+    list.innerHTML = ordered.map((cat, idx) => `
+      <div class="display-order-item" data-cat="${cat.key}">
+        <div class="doi-handle">${cat.icon}</div>
+        <div class="doi-info">
+          <strong>${cat.label}</strong>
+          <small>${cat.desc}</small>
+        </div>
+        <div class="doi-position">${idx + 1}º</div>
+        <div class="doi-actions">
+          <button onclick="moveDisplayOrder('${cat.key}', -1)" ${idx === 0 ? 'disabled' : ''} title="Mover para cima">▲</button>
+          <button onclick="moveDisplayOrder('${cat.key}', 1)" ${idx === ordered.length - 1 ? 'disabled' : ''} title="Mover para baixo">▼</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  const preview = document.querySelector('.display-order-preview');
+  if (preview) {
+    preview.innerHTML = `<h5>👁️ Pré-visualização de como o pedido vai aparecer</h5>` +
+      ordered.map((cat, idx) => `<div class="dop-line"><span class="dop-num">${idx + 1}</span><span>${cat.icon} ${cat.label}</span></div>`).join('');
+  }
+}
+
+async function saveDisplayOrder() {
+  const order = window._displayOrderDraft || getDisplayOrder();
+  try {
+    await DB.saveConfig({ displayOrder: order });
+    window._displayOrderDraft = null;
+    toast('Ordem de exibição salva!', 'success');
+  } catch (e) {
+    toast('Erro ao salvar: ' + (e.message || 'desconhecido'), 'error');
+  }
+}
 DB.get();
 </script>
 </body>
