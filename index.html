@@ -633,6 +633,10 @@ tr:hover td{background:#fafafa}
 }
 .aoc-print-btn svg{width:20px;height:20px;stroke-width:2.2}
 .aoc-print-btn:hover{transform:translateY(-2px)}
+.aoc-delete-btn{width:100%;padding:13px;background:rgba(239,68,68,.08);color:var(--danger);border:1.5px solid rgba(239,68,68,.25);border-radius:12px;font-size:13px;font-weight:800;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;transition:all .2s}
+.aoc-delete-btn:hover{background:rgba(239,68,68,.15);border-color:var(--danger);transform:translateY(-1px)}
+.order-delete-btn{width:100%;padding:10px 14px;background:rgba(239,68,68,.08);color:var(--danger);border:1px solid rgba(239,68,68,.2);border-radius:10px;font-size:12px;font-weight:700;margin-top:8px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.order-delete-btn:hover{background:rgba(239,68,68,.15);border-color:var(--danger)}
 /* PEDIDO ADMIN EXPANSÍVEL */
 .admin-order-card{background:var(--card);border-radius:16px;margin-bottom:14px;box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;transition:box-shadow .2s}
 .admin-order-card:hover{box-shadow:var(--shadow-lg)}
@@ -1700,7 +1704,11 @@ brandName: 'MARMITARIA FERNANDES', brandSlogan: 'Sabor caseiro, entrega rápida'
     if (idx >= 0) LocalCache.orders[idx] = { id: order.id, ...data };
     else LocalCache.orders.unshift({ id: order.id, ...data });
   },
-
+async deleteOrder(id) {
+  if (!initFirebase()) throw new Error('Firebase não inicializado');
+  await FB.deleteDoc(FB.doc(db, 'orders', String(id)));
+  LocalCache.orders = LocalCache.orders.filter(o => String(o.id) !== String(id));
+},
   async saveStock(item) {
     if (!initFirebase()) throw new Error('Firebase não inicializado');
     const id = String(item.id);
@@ -3006,8 +3014,25 @@ function renderOrders() {
       <div style="font-size:11px;color:var(--text-light);text-align:center;padding:8px;background:#fafafa;border-radius:8px">
         <strong>Entrega:</strong> ${o.address.street}, ${o.address.number} — ${o.address.district}
       </div>
+      ${(o.status === 'delivered' || o.status === 'cancelled') ? `<button class="order-delete-btn" onclick="deleteOrderClient(${o.id})">🗑️ Excluir pedido do histórico</button>` : ''}
     </div>`;
   }).join('');
+}
+
+async function deleteOrderClient(orderId) {
+  const o = DB.getOrders().find(x => String(x.id) === String(orderId));
+  if (!o) return toast('Pedido não encontrado', 'error');
+  if (String(o.userId) !== String(currentUser.id)) return toast('Sem permissão', 'error');
+  const code = o.displayId || ('#' + String(o.id).slice(-5));
+  if (!confirm(`Excluir o pedido ${code} do seu histórico?\n\nEssa ação não pode ser desfeita.`)) return;
+  try {
+    await DB.deleteOrder(orderId);
+    toast(`Pedido ${code} excluído`, 'success');
+    renderOrders();
+    renderAccountOrdersPreview();
+  } catch (e) {
+    toast('Erro ao excluir: ' + (e.message || 'desconhecido'), 'error');
+  }
 }
 
 /* =========================================================
@@ -3768,6 +3793,7 @@ function renderAdminOrdersList(filter) {
         </div>
 
         <button class="aoc-print-btn" onclick="event.stopPropagation();printOrder(${o.id})">${iconPrinter} IMPRIMIR PEDIDO</button>
+        <button class="aoc-delete-btn" onclick="event.stopPropagation();deleteOrderAdmin(${o.id})">🗑️ Excluir pedido</button>
       </div>
     </div>`;
   }).join('');
@@ -3803,7 +3829,20 @@ async function cancelOrder(orderId) {
   try { await DB.saveOrder(o); toast('Pedido cancelado','info'); }
   catch (e) { toast('Erro','error'); }
 }
-
+async function deleteOrderAdmin(orderId) {
+  const o = DB.getOrders().find(x => String(x.id) === String(orderId));
+  if (!o) return toast('Pedido não encontrado', 'error');
+  const code = o.displayId || ('#' + String(o.id).slice(-5));
+  if (!confirm(`Excluir DEFINITIVAMENTE o pedido ${code}?\n\nEssa ação não pode ser desfeita.`)) return;
+  try {
+    await DB.deleteOrder(orderId);
+    toast(`Pedido ${code} excluído`, 'success');
+    if (typeof adminOrderFilter !== 'undefined') renderAdminOrdersList(adminOrderFilter);
+    updateNewOrderBadge();
+  } catch (e) {
+    toast('Erro ao excluir: ' + (e.message || 'desconhecido'), 'error');
+  }
+} 
 /* =========================================================
    IMPRESSÃO
 ========================================================= */
