@@ -802,6 +802,24 @@ tr:hover td{background:#fafafa}
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
+.ing-card { position: relative; }
+.ing-qty {
+  position: absolute;
+  top: 8px; left: 8px;
+  display: flex; align-items: center; gap: 4px;
+  background: var(--primary); color: #fff;
+  border-radius: 20px; padding: 2px 4px;
+  box-shadow: 0 3px 10px rgba(255,107,53,.45);
+  z-index: 4;
+}
+.ing-qty button {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  color: #fff; font-size: 16px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+.ing-qty span { font-size: 13px; font-weight: 800; min-width: 18px; text-align: center; }
 </style>
 </head>
 <body>
@@ -2267,11 +2285,11 @@ async function addSimpleToCart(id) {
 /* =========================================================
    MONTAGEM DE MARMITA — CUSTOMIZADOR COM FOTOS
 ========================================================= */
-let customState = { size:null, meats:[], acomp:[], salad:[], guarn:[], obs:'' };
+let customState = { size:null, meats:{}, acomp:[], salad:[], guarn:[], obs:'' };
 let _currentCustomProduct = null;
 
 function openMarmitaCustomizer(p) {
-  customState = { size:p.size, meats:[], acomp:[], salad:[], guarn:[], obs:'' };
+  customState = { size:p.size, meats:{}, acomp:[], salad:[], guarn:[], obs:'' };
   _currentCustomProduct = p;
   renderCustomizer(p);
 }
@@ -2296,6 +2314,8 @@ function renderCustomizer(p) {
   const guarn = products.filter(x=>x.category==='guarnicoes' && x.active);
   const maxM = p.maxMeats;
 
+  const totalMeats = Object.values(customState.meats).reduce((s, q) => s + q, 0);
+
   const modalBody = document.querySelector('#modalContent .modal-body');
   const scrollTop = modalBody ? modalBody.scrollTop : 0;
 
@@ -2303,16 +2323,28 @@ function renderCustomizer(p) {
     <div class="modal-header"><h3>${p.name} — ${fmt(p.price)}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body" id="customizerBody">
 
-      <div class="opt-section">
-        <h4>🥩 Carnes <span class="counter ${customState.meats.length===maxM?'full':''}" id="counterMeats">${customState.meats.length}/${maxM}</span></h4>
-        <p class="opt-hint">Escolha até ${maxM} opções</p>
+      <div class="opt-section" id="sectionMeats">
+        <h4>🥩 Carnes <span class="counter ${totalMeats===maxM?'full':''}" id="counterMeats">${totalMeats}/${maxM}</span></h4>
+        <p class="opt-hint">Escolha até ${maxM} porções (pode repetir a mesma carne)</p>
         <div class="ingredient-grid" id="optListMeats">
-          ${carnes.map(c => ingredientCardHTML(
-              c,
-              customState.meats.includes(c.id),
-              customState.meats.length>=maxM && !customState.meats.includes(c.id),
-              `toggleMeat(${c.id},${maxM})`
-            ).replace('class="ing-card ', `class="ing-card" data-meat-id="${c.id}" `)).join('')}
+          ${carnes.map(c => {
+            const qty = customState.meats[c.id] || 0;
+            const selected = qty > 0;
+            const disabled = !selected && totalMeats >= maxM;
+            return `<div class="ing-card ${selected?'selected':''} ${disabled?'disabled':''}" data-meat-id="${c.id}" onclick="toggleMeat(${c.id},${maxM})">
+              <div class="ing-photo">${c.image ? `<img src="${c.image}" alt="${c.name}">` : `<span>${c.emoji||'🍽️'}</span>`}</div>
+              ${selected ? `<div class="ing-qty" onclick="event.stopPropagation();">
+                <button type="button" onclick="event.stopPropagation();decMeat(${c.id},${maxM})">−</button>
+                <span>${qty}</span>
+                <button type="button" onclick="event.stopPropagation();incMeat(${c.id},${maxM})">+</button>
+              </div>` : ''}
+              <div class="ing-info">
+                <h5>${c.name}</h5>
+                ${c.desc ? `<small>${c.desc}</small>` : ''}
+                <div class="ing-price ${c.price>0?'':'free'}">${c.price>0?('+ '+fmt(c.price)):'Incluso'}</div>
+              </div>
+            </div>`;
+          }).join('')}
         </div>
       </div>
 
@@ -2320,12 +2352,8 @@ function renderCustomizer(p) {
         <h4>🍚 Acompanhamentos <span class="counter" id="counterAcomp">${customState.acomp.length}</span></h4>
         <p class="opt-hint">Escolha os acompanhamentos</p>
         <div class="ingredient-grid" id="optListAcomp">
-          ${acomp.map(a => ingredientCardHTML(
-              a,
-              customState.acomp.includes(a.id),
-              false,
-              `toggleOpt('acomp',${a.id})`
-            ).replace('class="ing-card ', `class="ing-card" data-opt-id="${a.id}" data-opt-type="acomp" `)).join('')}
+          ${acomp.map(a => ingredientCardHTML(a, customState.acomp.includes(a.id), false, `toggleOpt('acomp',${a.id})`)
+            .replace('class="ing-card ', `class="ing-card" data-opt-id="${a.id}" data-opt-type="acomp" `)).join('')}
         </div>
       </div>
 
@@ -2333,12 +2361,8 @@ function renderCustomizer(p) {
         <h4>🥗 Saladas <span class="counter" id="counterSalad">${customState.salad.length}</span></h4>
         <p class="opt-hint">Escolha as saladas</p>
         <div class="ingredient-grid" id="optListSalad">
-          ${saladas.map(s => ingredientCardHTML(
-              s,
-              customState.salad.includes(s.id),
-              false,
-              `toggleOpt('salad',${s.id})`
-            ).replace('class="ing-card ', `class="ing-card" data-opt-id="${s.id}" data-opt-type="salad" `)).join('')}
+          ${saladas.map(s => ingredientCardHTML(s, customState.salad.includes(s.id), false, `toggleOpt('salad',${s.id})`)
+            .replace('class="ing-card ', `class="ing-card" data-opt-id="${s.id}" data-opt-type="salad" `)).join('')}
         </div>
       </div>
 
@@ -2346,12 +2370,8 @@ function renderCustomizer(p) {
         <h4>🍟 Guarnições <span class="counter" id="counterGuarn">${customState.guarn.length}</span></h4>
         <p class="opt-hint">Escolha as guarnições</p>
         <div class="ingredient-grid" id="optListGuarn">
-          ${guarn.map(g => ingredientCardHTML(
-              g,
-              customState.guarn.includes(g.id),
-              false,
-              `toggleOpt('guarn',${g.id})`
-            ).replace('class="ing-card ', `class="ing-card" data-opt-id="${g.id}" data-opt-type="guarn" `)).join('')}
+          ${guarn.map(g => ingredientCardHTML(g, customState.guarn.includes(g.id), false, `toggleOpt('guarn',${g.id})`)
+            .replace('class="ing-card ', `class="ing-card" data-opt-id="${g.id}" data-opt-type="guarn" `)).join('')}
         </div>
       </div>
 
@@ -2375,11 +2395,47 @@ function renderCustomizer(p) {
 }
 
 function toggleMeat(id, max) {
-  const i = customState.meats.indexOf(id);
-  if (i >= 0) customState.meats.splice(i, 1);
-  else {
-    if (customState.meats.length >= max) return toast(`Máximo de ${max} carnes`, 'error');
-    customState.meats.push(id);
+  const total = Object.values(customState.meats).reduce((s, q) => s + q, 0);
+  const cur = customState.meats[id] || 0;
+
+  if (cur > 0) {
+    delete customState.meats[id];
+  } else {
+    if (total >= max) return toast(`Máximo de ${max} carnes`, 'error');
+    customState.meats[id] = 1;
+  }
+  updateCustomizerUI();
+
+  const newTotal = Object.values(customState.meats).reduce((s, q) => s + q, 0);
+  if (newTotal === max) {
+    setTimeout(() => {
+      const nextSection = document.querySelector('.opt-section:nth-of-type(2)');
+      if (nextSection) nextSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+  }
+}
+
+function incMeat(id, max) {
+  const total = Object.values(customState.meats).reduce((s, q) => s + q, 0);
+  if (total >= max) return toast(`Máximo de ${max} carnes`, 'error');
+  customState.meats[id] = (customState.meats[id] || 0) + 1;
+  updateCustomizerUI();
+
+  const newTotal = Object.values(customState.meats).reduce((s, q) => s + q, 0);
+  if (newTotal === max) {
+    setTimeout(() => {
+      const nextSection = document.querySelector('.opt-section:nth-of-type(2)');
+      if (nextSection) nextSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+  }
+}
+
+function decMeat(id, max) {
+  const cur = customState.meats[id] || 0;
+  if (cur <= 1) {
+    delete customState.meats[id];
+  } else {
+    customState.meats[id] = cur - 1;
   }
   updateCustomizerUI();
 }
@@ -2393,17 +2449,40 @@ function updateCustomizerUI() {
   const p = _currentCustomProduct;
   if (!p) return;
   const maxM = p.maxMeats;
+  const total = Object.values(customState.meats).reduce((s, q) => s + q, 0);
 
   document.querySelectorAll('#optListMeats .ing-card').forEach(el => {
     const id = Number(el.dataset.meatId);
-    const sel = customState.meats.includes(id);
-    el.classList.toggle('selected', sel);
-    el.classList.toggle('disabled', !sel && customState.meats.length >= maxM);
+    const qty = customState.meats[id] || 0;
+    const selected = qty > 0;
+    const disabled = !selected && total >= maxM;
+
+    el.classList.toggle('selected', selected);
+    el.classList.toggle('disabled', disabled);
+
+    let qtyEl = el.querySelector('.ing-qty');
+    if (selected) {
+      if (!qtyEl) {
+        qtyEl = document.createElement('div');
+        qtyEl.className = 'ing-qty';
+        qtyEl.setAttribute('onclick', 'event.stopPropagation();');
+        qtyEl.innerHTML = `<button type="button">−</button><span>${qty}</span><button type="button">+</button>`;
+        el.insertBefore(qtyEl, el.querySelector('.ing-info'));
+        const [btnDec, btnInc] = qtyEl.querySelectorAll('button');
+        btnDec.onclick = (e) => { e.stopPropagation(); decMeat(id, maxM); };
+        btnInc.onclick = (e) => { e.stopPropagation(); incMeat(id, maxM); };
+      } else {
+        qtyEl.querySelector('span').textContent = qty;
+      }
+    } else if (qtyEl) {
+      qtyEl.remove();
+    }
   });
+
   const cMeats = document.getElementById('counterMeats');
   if (cMeats) {
-    cMeats.textContent = `${customState.meats.length}/${maxM}`;
-    cMeats.classList.toggle('full', customState.meats.length === maxM);
+    cMeats.textContent = `${total}/${maxM}`;
+    cMeats.classList.toggle('full', total === maxM);
   }
 
   ['acomp','salad','guarn'].forEach(type => {
@@ -2419,15 +2498,24 @@ function updateCustomizerUI() {
 }
 
 async function addCustomToCart(pId) {
-  if (customState.meats.length === 0) return toast('Escolha pelo menos 1 carne','error');
+  const totalMeats = Object.values(customState.meats).reduce((s, q) => s + q, 0);
+  if (totalMeats === 0) return toast('Escolha pelo menos 1 carne','error');
   const products = DB.getProducts();
   const p = products.find(x=>x.id===pId || String(x.id)===String(pId));
   const names = ids => ids.map(id => products.find(x=>x.id===id)?.name).filter(Boolean);
+  const expandMeats = () => {
+    const out = [];
+    Object.entries(customState.meats).forEach(([id, qty]) => {
+      const numId = Number(id);
+      for (let i = 0; i < qty; i++) out.push(numId);
+    });
+    return out;
+  };
   const cart = [...DB.getCart(currentUser.id)];
   cart.push({
     cartId: genId(), productId: pId, name: p.name, price: p.price, qty:1, emoji:'🍱', image: p.image,
     custom: true, size: p.size,
-    meats: names(customState.meats),
+    meats: names(expandMeats()),
     acomp: names(customState.acomp),
     salad: names(customState.salad),
     guarn: names(customState.guarn),
